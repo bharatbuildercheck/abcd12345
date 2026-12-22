@@ -10,8 +10,8 @@ Interactive HTML mobile phone mockup (`375 × 780`) featuring a recreated Androi
   - Screen presets: **Today**, **Messages**, **Media**, and **Blank**.
   - **Media Upload & Video Controller**: Upload or drag-and-drop images and videos. Video controls (**Cover / Contain / Scroll**, **White / Black** backdrop, **Show Top Bar on `/video`**, **Open `/video`**, **New Tab**, **Play / Pause**, **Restart**, **Mute / Sound**, **Loop**, and **Speed** `0.5×`–`2×`) live on `/` and sync live to `/video`.
 - **Video Screen (`/video`)**:
-  - Uploading a video automatically navigates to `/video`, which renders **only the uploaded video full screen** (`autoplay`, `muted`, `loop`, `playsinline`, zero native play/timer controls).
-  - The top status bar on `/video` is hidden by default and can be toggled on from the Home page. Press `Esc` to return to `/`.
+  - Uploading a video automatically navigates to `/video`, which turns the window into the mobile screen directly: the **recreated top status bar** at the top + the **uploaded video filling the rest of the screen with nothing else** (`autoplay`, `muted`, `loop`, `playsinline`, zero native play/timer controls).
+  - The top bar on `/video` is **on by default** and can be toggled from the Home page (`Show Top Bar on /video`). Press `Esc` to return to `/`.
 
 ## Vercel Deployment (Cross-Device Desktop + Mobile Sync)
 

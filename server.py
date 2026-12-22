@@ -36,7 +36,7 @@ DEFAULT_SETTINGS = {
     "camera": True,
     "mediaFit": "cover",
     "mediaBg": "white",
-    "showTopBarOnVideo": False,
+    "videoShowTopBar": True,
     "videoPaused": False,
     "videoMuted": True,
     "videoLoop": True,

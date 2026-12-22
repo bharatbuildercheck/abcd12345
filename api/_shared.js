@@ -14,7 +14,7 @@ export const DEFAULT_SETTINGS = {
   camera: true,
   mediaFit: "cover",
   mediaBg: "white",
-  showTopBarOnVideo: false,
+  videoShowTopBar: true,
   videoPaused: false,
   videoMuted: true,
   videoLoop: true,

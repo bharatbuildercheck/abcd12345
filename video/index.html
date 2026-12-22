@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Video</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -17,7 +17,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #000000;
+      background: #ffffff;
+      color: #1e2025;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
@@ -139,9 +140,9 @@
   </style>
 </head>
 <body>
-  <div id="rootWrap" class="w-screen h-dvh flex flex-col overflow-hidden bg-[#000000]">
-    <!-- Optional Status Bar (hidden by default so /video shows ONLY video) -->
-    <header id="statusBar" class="status-bar hidden" aria-label="Mobile status bar">
+  <div id="rootWrap" class="w-screen h-dvh flex flex-col overflow-hidden bg-[#ffffff]">
+    <!-- Exact Recreated Status Bar (visible by default on /video) -->
+    <header id="statusBar" class="status-bar" aria-label="Mobile status bar">
       <span class="flex items-center gap-[7px] min-w-0">
         <span id="sbTime" class="status-time">11:26</span>
         <svg id="sbGoogle" width="13.5" height="13.5" viewBox="0 0 24 24" fill="#1E2025" aria-hidden="true" class="shrink-0">
@@ -185,8 +186,8 @@
       </span>
     </header>
 
-    <!-- Full-page Video Stage (fills 100vw × 100dvh when status bar is hidden) -->
-    <main id="videoStage" class="relative flex-1 min-h-0 w-full overflow-hidden bg-[#000000]">
+    <!-- Full-page Video Stage (fills remaining screen directly below the top bar) -->
+    <main id="videoStage" class="relative flex-1 min-h-0 w-full overflow-hidden bg-[#ffffff]">
       <video
         id="fullVideo"
         autoplay
@@ -256,7 +257,7 @@
     }
 
     function applyStatusBar(settings) {
-      const showBar = Boolean(settings.showTopBarOnVideo);
+      const showBar = settings.videoShowTopBar !== false;
       statusBar.classList.toggle("hidden", !showBar);
 
       const displayTime = String(settings.time || "11:26").trim() || "11:26";

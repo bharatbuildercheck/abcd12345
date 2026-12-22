@@ -22,7 +22,7 @@
   const DEFAULT_MEDIA_SETTINGS = {
     mediaFit: "cover",
     mediaBg: "white",
-    showTopBarOnVideo: false,
+    videoShowTopBar: true,
     videoPaused: false,
     videoMuted: true,
     videoLoop: true,

@@ -812,7 +812,7 @@
 
               <label class="flex items-center justify-between gap-3 text-xs text-[var(--foreground)] cursor-pointer">
                 <span>Show Top Bar on <span class="font-mono text-[var(--muted-foreground)]">/video</span></span>
-                <input id="toggleVideoTopBar" type="checkbox" class="ctrl-switch" />
+                <input id="toggleVideoTopBar" type="checkbox" checked class="ctrl-switch" />
               </label>
 
               <div class="grid grid-cols-4 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-1" role="group" aria-label="Video playback controls">
@@ -1223,7 +1223,7 @@
       toggleNotifs.checked = state.notifs;
       toggleCharging.checked = state.charging;
       toggleCamera.checked = state.camera;
-      toggleVideoTopBar.checked = Boolean(state.showTopBarOnVideo);
+      toggleVideoTopBar.checked = state.videoShowTopBar !== false;
     }
 
     statusBarBtn.addEventListener("click", () => {
@@ -1474,7 +1474,7 @@
     });
 
     toggleVideoTopBar.addEventListener("change", () => {
-      persistSettings({ showTopBarOnVideo: toggleVideoTopBar.checked });
+      persistSettings({ videoShowTopBar: toggleVideoTopBar.checked });
       render();
     });
 
