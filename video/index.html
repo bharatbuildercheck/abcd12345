@@ -140,9 +140,10 @@
   </style>
 </head>
 <body>
-  <div id="rootWrap" class="w-screen h-dvh flex flex-col overflow-hidden bg-[#ffffff]">
-    <!-- Exact Recreated Status Bar (visible by default on /video) -->
-    <header id="statusBar" class="status-bar" aria-label="Mobile status bar">
+  <div id="pageBg" class="w-screen h-dvh flex items-center justify-center overflow-hidden bg-[#0e1014]">
+    <div id="screenShell" class="h-full flex flex-col overflow-hidden bg-[#ffffff]" style="width: 100%;">
+      <!-- Exact Recreated Status Bar (visible by default on /video) -->
+      <header id="statusBar" class="status-bar" aria-label="Mobile status bar">
       <span class="flex items-center gap-[7px] min-w-0">
         <span id="sbTime" class="status-time">11:26</span>
         <svg id="sbGoogle" width="13.5" height="13.5" viewBox="0 0 24 24" fill="#1E2025" aria-hidden="true" class="shrink-0">
@@ -218,11 +219,13 @@
         </a>
       </div>
     </main>
+    </div>
   </div>
 
   <script src="/media-store.js"></script>
   <script>
-    const rootWrap = document.getElementById("rootWrap");
+    const pageBg = document.getElementById("pageBg");
+    const screenShell = document.getElementById("screenShell");
     const statusBar = document.getElementById("statusBar");
     const sbTime = document.getElementById("sbTime");
     const sbGoogle = document.getElementById("sbGoogle");
@@ -249,6 +252,7 @@
 
     let activeVideoUrl = null;
     let lastRestartNonce = 0;
+    let latestSettings = window.MockupStore.loadSettings();
 
     function revokeIfBlob(url) {
       if (url && typeof url === "string" && url.startsWith("blob:")) {
@@ -312,26 +316,83 @@
       }
     }
 
-    function applyVideoSettings(settings) {
-      const fit = settings.mediaFit === "contain" || settings.mediaFit === "scroll"
+    function updateShellLayout(settings) {
+      const availW = window.innerWidth;
+      const availH = window.innerHeight;
+      const showBar = settings.videoShowTopBar !== false;
+      const barH = showBar ? statusBar.offsetHeight : 0;
+      const stageH = Math.max(100, availH - barH);
+      const fit = ["fit", "cover", "contain", "scroll"].includes(settings.mediaFit)
         ? settings.mediaFit
-        : "cover";
-      const bg = settings.mediaBg === "white" ? "#ffffff" : "#000000";
-      document.body.style.background = bg;
-      rootWrap.style.background = bg;
-      videoStage.style.background = bg;
+        : "fit";
+      const hasDims = fullVideo.videoWidth > 0 && fullVideo.videoHeight > 0;
+      const vr = hasDims ? (fullVideo.videoWidth / fullVideo.videoHeight) : (375 / 742);
+      const isMobile = availW <= 540;
+      const stageBg = settings.mediaBg === "black" ? "#000000" : "#ffffff";
 
-      if (fit === "scroll") {
-        videoStage.className = "relative flex-1 min-h-0 w-full screen-scroll block overflow-y-auto";
-        fullVideo.className = activeVideoUrl ? "w-full h-auto block" : "hidden";
-      } else {
+      screenShell.style.background = stageBg;
+      videoStage.style.background = stageBg;
+      document.body.style.background = isMobile ? stageBg : "#0e1014";
+      pageBg.style.background = isMobile ? stageBg : "#0e1014";
+
+      if (!activeVideoUrl) {
+        screenShell.style.width = isMobile ? "100%" : `${Math.min(availW, 430)}px`;
         videoStage.className = "relative flex-1 min-h-0 w-full overflow-hidden";
-        fullVideo.className = activeVideoUrl
-          ? (fit === "contain"
-            ? "absolute inset-0 w-full h-full object-contain"
-            : "absolute inset-0 w-full h-full object-cover")
-          : "hidden";
+        fullVideo.className = "hidden";
+        return;
       }
+
+      if (isMobile) {
+        screenShell.style.width = "100%";
+        const stageRatio = availW / stageH;
+        const ratioDiff = Math.max(vr / stageRatio, stageRatio / vr);
+
+        if (fit === "scroll") {
+          videoStage.className = "relative flex-1 min-h-0 w-full screen-scroll block overflow-y-auto";
+          fullVideo.className = "w-full h-auto block";
+        } else if (fit === "cover") {
+          videoStage.className = "relative flex-1 min-h-0 w-full overflow-hidden";
+          fullVideo.className = "absolute inset-0 w-full h-full object-cover";
+        } else if (fit === "contain") {
+          videoStage.className = "relative flex-1 min-h-0 w-full overflow-hidden";
+          if (!hasDims || (vr < 1 && ratioDiff <= 1.45)) {
+            fullVideo.className = "absolute inset-0 w-full h-full object-fill";
+          } else if (hasDims && vr < stageRatio) {
+            screenShell.style.width = `${Math.max(200, Math.round(stageH * vr))}px`;
+            fullVideo.className = "absolute inset-0 w-full h-full object-contain";
+          } else {
+            fullVideo.className = "absolute inset-0 w-full h-full object-contain";
+          }
+        } else {
+          // Smart "fit": show full clip uncropped while filling the mobile screen width
+          videoStage.className = "relative flex-1 min-h-0 w-full overflow-hidden";
+          fullVideo.className = (!hasDims || ratioDiff <= 1.45)
+            ? "absolute inset-0 w-full h-full object-fill"
+            : "absolute inset-0 w-full h-full object-cover";
+        }
+      } else {
+        if (fit === "scroll") {
+          screenShell.style.width = `${Math.min(availW, 430)}px`;
+          videoStage.className = "relative flex-1 min-h-0 w-full screen-scroll block overflow-y-auto";
+          fullVideo.className = "w-full h-auto block";
+        } else {
+          const idealW = Math.round(stageH * vr);
+          const shellW = Math.min(availW, Math.max(260, idealW));
+          screenShell.style.width = `${shellW}px`;
+          videoStage.className = "relative flex-1 min-h-0 w-full overflow-hidden";
+          if (idealW <= availW) {
+            fullVideo.className = "absolute inset-0 w-full h-full object-fill";
+          } else {
+            fullVideo.className = fit === "contain"
+              ? "absolute inset-0 w-full h-full object-contain"
+              : "absolute inset-0 w-full h-full object-cover";
+          }
+        }
+      }
+    }
+
+    function applyVideoSettings(settings) {
+      updateShellLayout(settings);
 
       fullVideo.controls = false;
       fullVideo.playsInline = true;
@@ -363,9 +424,14 @@
 
     function applyAllSettings(settingsOverride) {
       const settings = settingsOverride || window.MockupStore.loadSettings();
+      latestSettings = settings;
       applyStatusBar(settings);
       applyVideoSettings(settings);
     }
+
+    fullVideo.addEventListener("loadedmetadata", () => updateShellLayout(latestSettings));
+    window.addEventListener("resize", () => updateShellLayout(latestSettings));
+    window.addEventListener("orientationchange", () => updateShellLayout(latestSettings));
 
     async function syncFromStore() {
       const snapshot = await window.MockupStore.fetchState();

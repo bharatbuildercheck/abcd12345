@@ -34,7 +34,7 @@ DEFAULT_SETTINGS = {
     "notifs": True,
     "charging": False,
     "camera": True,
-    "mediaFit": "cover",
+    "mediaFit": "fit",
     "mediaBg": "white",
     "videoShowTopBar": True,
     "videoPaused": False,

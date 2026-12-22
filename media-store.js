@@ -20,7 +20,7 @@
   };
 
   const DEFAULT_MEDIA_SETTINGS = {
-    mediaFit: "cover",
+    mediaFit: "fit",
     mediaBg: "white",
     videoShowTopBar: true,
     videoPaused: false,

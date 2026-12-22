@@ -785,8 +785,9 @@
 
             <div class="space-y-1.5">
               <span class="text-xs font-medium text-[var(--muted-foreground)] block">Fit mode</span>
-              <div class="grid grid-cols-3 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-1" role="group" aria-label="Media fit mode">
-                <button type="button" data-fit="cover" class="fit-btn rounded-md py-1 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Cover</button>
+              <div class="grid grid-cols-4 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-1" role="group" aria-label="Media fit mode">
+                <button type="button" data-fit="fit" class="fit-btn rounded-md py-1 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Fit</button>
+                <button type="button" data-fit="cover" class="fit-btn rounded-md py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Cover</button>
                 <button type="button" data-fit="contain" class="fit-btn rounded-md py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Contain</button>
                 <button type="button" data-fit="scroll" class="fit-btn rounded-md py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Scroll</button>
               </div>
@@ -1111,7 +1112,9 @@
           ? "w-full h-auto block"
           : state.mediaFit === "contain"
             ? "absolute inset-0 w-full h-full object-contain"
-            : "absolute inset-0 w-full h-full object-cover";
+            : state.mediaFit === "cover"
+              ? "absolute inset-0 w-full h-full object-cover"
+              : "absolute inset-0 w-full h-full object-fill";
 
         if (state.mediaKind === "image") {
           if (mediaImg.getAttribute("src") !== state.mediaUrl) {
@@ -1406,7 +1409,7 @@
 
       if (isVideo) {
         await window.MockupStore.saveSettingsAsync({
-          mediaFit: "cover",
+          mediaFit: "fit",
           videoPaused: false,
           videoMuted: true,
           videoLoop: true,

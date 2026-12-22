@@ -12,7 +12,7 @@ export const DEFAULT_SETTINGS = {
   notifs: true,
   charging: false,
   camera: true,
-  mediaFit: "cover",
+  mediaFit: "fit",
   mediaBg: "white",
   videoShowTopBar: true,
   videoPaused: false,
