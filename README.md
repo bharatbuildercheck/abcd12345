@@ -1,23 +1,34 @@
 # Mobile Screen — Status Bar Mockup
 
-Interactive HTML mobile phone mockup (`375 × 780`) featuring a recreated Android / One UI status bar, screen presets, image/video upload, and live customization controls.
+Interactive HTML mobile phone mockup (`375 × 780`) featuring a recreated Android / One UI status bar, full-page `/video` display, Home page Video Controller, and persistent cross-device storage (Vercel Blob on Vercel, SQLite locally).
 
 ## Features
 
-- **Recreated Status Bar** (default state): `11:26`, Google `G`, `•••` notification overflow dots, center punch-hole camera, roaming `R` badge, 4 signal bars, Wi-Fi with up/down activity arrows, and red-gray `17` battery pill.
-- **Notification Shade**: Tap the status bar inside the phone to pull down the notification shade with quick toggles.
-- **Screen Presets**: Switch between **Today**, **Messages**, **Media**, and **Blank**.
-- **Media Upload**: Upload or drag-and-drop images (`PNG`, `JPG`, `GIF`, `WebP`, etc.) and videos (`MP4`, `WebM`, etc.) onto the dropzone or phone screen.
-  - Videos automatically fit edge-to-edge (**Cover** mode), autoplay silently in a loop, and hide native play/timer controls.
-  - Switch between **Cover / Contain / Scroll** fit modes and **White / Black** backdrops.
-- **Live Controls**: Adjust the clock time, **Top Bar Font Size** (`10px`–`20px`, scaling time, icons, battery pill, and bar height proportionally), battery level, signal bars, icon toggles, charging state, and camera cutout, with a **Reset to Original Bar** button.
+- **Home Controller (`/`)**:
+  - Recreated status bar (`11:26`, Google `G`, `•••`, center camera cutout, roaming `R`, 4 signal bars, Wi-Fi arrows, red-gray `17` battery pill).
+  - Live controls for clock time, **Top Bar Font Size** (`10px`–`20px`), battery level, signal bars, icon toggles, charging state, and camera cutout.
+  - Screen presets: **Today**, **Messages**, **Media**, and **Blank**.
+  - **Media Upload & Video Controller**: Upload or drag-and-drop images and videos. Video controls (**Cover / Contain / Scroll**, **White / Black** backdrop, **Show Top Bar on `/video`**, **Open `/video`**, **New Tab**, **Play / Pause**, **Restart**, **Mute / Sound**, **Loop**, and **Speed** `0.5×`–`2×`) live on `/` and sync live to `/video`.
+- **Video Screen (`/video`)**:
+  - Uploading a video automatically navigates to `/video`, which renders **only the uploaded video full screen** (`autoplay`, `muted`, `loop`, `playsinline`, zero native play/timer controls).
+  - The top status bar on `/video` is hidden by default and can be toggled on from the Home page. Press `Esc` to return to `/`.
 
-## Local Preview
+## Vercel Deployment (Cross-Device Desktop + Mobile Sync)
 
-Open `index.html` directly in a browser, or serve it locally:
+This project includes Vercel Blob API routes (`/api/state`, `/api/upload`, `/api/media`) so uploaded clips appear across desktop and mobile browsers on Vercel.
+
+1. Open your project in the Vercel Dashboard (`abcd12345`).
+2. Go to **Storage** → **Create Database** → **Blob**, then **Connect to Project**.
+3. Trigger a **Redeploy** so `BLOB_READ_WRITE_TOKEN` is active.
+
+The header badge on `/` switches to **Cloud Synced** once Vercel Blob is connected.
+
+## Local Development (SQLite Persistence)
+
+Run the zero-dependency Python 3 server:
 
 ```sh
-python3 -m http.server 8765 --bind 127.0.0.1
+python3 server.py
 ```
 
-Then visit `http://127.0.0.1:8765/`.
+Then visit `http://127.0.0.1:8765/`. Uploaded media and settings are stored in `data/mockup.db` and `data/media_active` (gitignored) and synced live via SSE.

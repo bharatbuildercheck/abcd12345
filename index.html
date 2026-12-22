@@ -278,6 +278,10 @@
         </p>
       </div>
       <div class="flex items-center gap-2">
+        <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs text-[var(--muted-foreground)] font-medium">
+          <span id="dbStatusDot" class="w-1.5 h-1.5 rounded-full bg-[var(--muted-foreground)]" aria-hidden="true"></span>
+          <span id="dbStatusText">Connecting…</span>
+        </span>
         <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
           <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]" aria-hidden="true"></span>
           375 × 780
@@ -762,7 +766,7 @@
               <polyline points="17 8 12 3 7 8" />
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
-            <span class="text-xs font-medium text-[var(--foreground)]">Upload image or video</span>
+            <span id="mediaDropzoneLabel" class="text-xs font-medium text-[var(--foreground)]">Upload image or video</span>
             <span class="text-xs text-[var(--muted-foreground)]">PNG, JPG, GIF, WebP, MP4, WebM · Drag &amp; drop</span>
           </label>
           <p id="mediaError" role="alert" class="hidden text-xs text-[#dc2626]"></p>
@@ -793,6 +797,39 @@
               <div class="grid grid-cols-2 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-1" role="group" aria-label="Media backdrop">
                 <button type="button" data-bg="white" class="bg-btn rounded-md py-1 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">White</button>
                 <button type="button" data-bg="black" class="bg-btn rounded-md py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Black</button>
+              </div>
+            </div>
+
+            <!-- Video Controller (shown when uploaded media is a video) -->
+            <div id="videoController" class="hidden pt-2.5 border-t border-[var(--border)] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">Video Controller</span>
+                <div class="flex items-center gap-2">
+                  <a href="/video" class="text-xs font-medium text-[var(--link)] hover:underline">Open /video</a>
+                  <a href="/video" target="_blank" rel="noopener" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:underline">New Tab</a>
+                </div>
+              </div>
+
+              <label class="flex items-center justify-between gap-3 text-xs text-[var(--foreground)] cursor-pointer">
+                <span>Show Top Bar on <span class="font-mono text-[var(--muted-foreground)]">/video</span></span>
+                <input id="toggleVideoTopBar" type="checkbox" class="ctrl-switch" />
+              </label>
+
+              <div class="grid grid-cols-4 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-1" role="group" aria-label="Video playback controls">
+                <button type="button" id="videoPlayPauseBtn" class="rounded-md py-1.5 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Pause</button>
+                <button type="button" id="videoRestartBtn" class="rounded-md py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--background)]">Restart</button>
+                <button type="button" id="videoMuteBtn" class="rounded-md py-1.5 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Muted</button>
+                <button type="button" id="videoLoopBtn" class="rounded-md py-1.5 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Loop</button>
+              </div>
+
+              <div class="space-y-1.5">
+                <span class="text-xs font-medium text-[var(--muted-foreground)] block">Speed</span>
+                <div class="grid grid-cols-4 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-1" role="group" aria-label="Video speed">
+                  <button type="button" data-rate="0.5" class="speed-btn rounded-md py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">0.5×</button>
+                  <button type="button" data-rate="1" class="speed-btn rounded-md py-1 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">1×</button>
+                  <button type="button" data-rate="1.5" class="speed-btn rounded-md py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">1.5×</button>
+                  <button type="button" data-rate="2" class="speed-btn rounded-md py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">2×</button>
+                </div>
               </div>
             </div>
           </div>
@@ -869,28 +906,18 @@
     </main>
   </div>
 
+  <script src="/media-store.js"></script>
   <script>
-    const ORIGINAL_BAR_STATE = {
-      time: "11:26",
-      barFontSize: 14,
-      battery: 17,
-      signal: 4,
-      roaming: true,
-      wifi: true,
-      notifs: true,
-      charging: false,
-      camera: true
-    };
+    const ORIGINAL_BAR_STATE = { ...window.MockupStore.DEFAULT_BAR_STATE };
 
     const state = {
-      ...ORIGINAL_BAR_STATE,
+      ...window.MockupStore.loadSettings(),
       preset: "today",
       mediaUrl: null,
       mediaKind: null,
-      mediaName: "",
-      mediaFit: "cover",
-      mediaBg: "white"
+      mediaName: ""
     };
+    let lastRestartNonce = Number(state.restartNonce) || 0;
 
     const sbTime = document.getElementById("sbTime");
     const shadeTime = document.getElementById("shadeTime");
@@ -937,8 +964,11 @@
     const powerSaveBtn = document.getElementById("powerSaveBtn");
 
     const phoneScreen = document.getElementById("phoneScreen");
+    const dbStatusDot = document.getElementById("dbStatusDot");
+    const dbStatusText = document.getElementById("dbStatusText");
     const mediaInput = document.getElementById("mediaInput");
     const mediaDropzone = document.getElementById("mediaDropzone");
+    const mediaDropzoneLabel = document.getElementById("mediaDropzoneLabel");
     const screenUploadBtn = document.getElementById("screenUploadBtn");
     const mediaError = document.getElementById("mediaError");
     const mediaControls = document.getElementById("mediaControls");
@@ -952,6 +982,19 @@
     const mediaVideo = document.getElementById("mediaVideo");
     const fitButtons = Array.from(document.querySelectorAll(".fit-btn"));
     const bgButtons = Array.from(document.querySelectorAll(".bg-btn"));
+    const videoController = document.getElementById("videoController");
+    const toggleVideoTopBar = document.getElementById("toggleVideoTopBar");
+    const videoPlayPauseBtn = document.getElementById("videoPlayPauseBtn");
+    const videoRestartBtn = document.getElementById("videoRestartBtn");
+    const videoMuteBtn = document.getElementById("videoMuteBtn");
+    const videoLoopBtn = document.getElementById("videoLoopBtn");
+    const speedButtons = Array.from(document.querySelectorAll(".speed-btn"));
+
+    function persistSettings(partial) {
+      const merged = window.MockupStore.saveSettings(partial);
+      Object.assign(state, merged);
+      return merged;
+    }
 
     const presetButtons = Array.from(document.querySelectorAll(".preset-btn"));
     const views = {
@@ -1079,13 +1122,28 @@
           if (!mediaVideo.paused) mediaVideo.pause();
         } else {
           mediaVideo.controls = false;
-          mediaVideo.muted = true;
-          mediaVideo.loop = true;
+          mediaVideo.muted = state.videoMuted !== false;
+          mediaVideo.loop = state.videoLoop !== false;
           mediaVideo.playsInline = true;
+          mediaVideo.playbackRate = Number(state.videoRate) || 1;
           if (mediaVideo.getAttribute("src") !== state.mediaUrl) {
             mediaVideo.src = state.mediaUrl;
             mediaVideo.load();
-            mediaVideo.play().catch(() => {});
+            if (!state.videoPaused) {
+              mediaVideo.play().catch(() => {});
+            }
+          } else if (Number(state.restartNonce) !== lastRestartNonce) {
+            lastRestartNonce = Number(state.restartNonce) || 0;
+            try {
+              mediaVideo.currentTime = 0;
+            } catch {
+              // Ignore before metadata loads
+            }
+            if (!state.videoPaused) {
+              mediaVideo.play().catch(() => {});
+            }
+          } else if (state.videoPaused) {
+            if (!mediaVideo.paused) mediaVideo.pause();
           } else if (state.preset === "media" && mediaVideo.paused) {
             mediaVideo.play().catch(() => {});
           }
@@ -1095,6 +1153,35 @@
       } else {
         mediaImg.className = "hidden";
         mediaVideo.className = "hidden";
+      }
+
+      const isVideoActive = hasMedia && state.mediaKind === "video";
+      videoController.classList.toggle("hidden", !isVideoActive);
+      if (isVideoActive) {
+        const isPaused = Boolean(state.videoPaused);
+        videoPlayPauseBtn.textContent = isPaused ? "Play" : "Pause";
+        videoPlayPauseBtn.classList.toggle("bg-[var(--primary)]", !isPaused);
+        videoPlayPauseBtn.classList.toggle("text-[var(--primary-foreground)]", !isPaused);
+        videoPlayPauseBtn.classList.toggle("text-[var(--foreground)]", isPaused);
+
+        const isMuted = state.videoMuted !== false;
+        videoMuteBtn.textContent = isMuted ? "Muted" : "Sound";
+        videoMuteBtn.classList.toggle("bg-[var(--primary)]", isMuted);
+        videoMuteBtn.classList.toggle("text-[var(--primary-foreground)]", isMuted);
+        videoMuteBtn.classList.toggle("text-[var(--foreground)]", !isMuted);
+
+        const isLoop = state.videoLoop !== false;
+        videoLoopBtn.classList.toggle("bg-[var(--primary)]", isLoop);
+        videoLoopBtn.classList.toggle("text-[var(--primary-foreground)]", isLoop);
+        videoLoopBtn.classList.toggle("text-[var(--muted-foreground)]", !isLoop);
+
+        const activeRate = Number(state.videoRate) || 1;
+        speedButtons.forEach((btn) => {
+          const active = Number(btn.dataset.rate) === activeRate;
+          btn.classList.toggle("bg-[var(--primary)]", active);
+          btn.classList.toggle("text-[var(--primary-foreground)]", active);
+          btn.classList.toggle("text-[var(--muted-foreground)]", !active);
+        });
       }
 
       fitButtons.forEach((btn) => {
@@ -1136,6 +1223,7 @@
       toggleNotifs.checked = state.notifs;
       toggleCharging.checked = state.charging;
       toggleCamera.checked = state.camera;
+      toggleVideoTopBar.checked = Boolean(state.showTopBarOnVideo);
     }
 
     statusBarBtn.addEventListener("click", () => {
@@ -1155,10 +1243,10 @@
       tile.addEventListener("click", () => {
         const key = tile.dataset.quick;
         if (key === "wifi") {
-          state.wifi = !state.wifi;
+          persistSettings({ wifi: !state.wifi });
           toggleWifi.checked = state.wifi;
         } else if (key === "roaming") {
-          state.roaming = !state.roaming;
+          persistSettings({ roaming: !state.roaming });
           toggleRoaming.checked = state.roaming;
         } else if (key === "saver") {
           const isActive = tile.classList.toggle("bg-[#e93a2b]");
@@ -1191,47 +1279,47 @@
     });
 
     timeInput.addEventListener("input", () => {
-      state.time = timeInput.value;
+      persistSettings({ time: timeInput.value });
       render();
     });
 
     barFontSizeRange.addEventListener("input", () => {
-      state.barFontSize = Number(barFontSizeRange.value);
+      persistSettings({ barFontSize: Number(barFontSizeRange.value) });
       render();
     });
 
     batteryRange.addEventListener("input", () => {
-      state.battery = Number(batteryRange.value);
+      persistSettings({ battery: Number(batteryRange.value) });
       render();
     });
 
     signalRange.addEventListener("input", () => {
-      state.signal = Number(signalRange.value);
+      persistSettings({ signal: Number(signalRange.value) });
       render();
     });
 
     toggleRoaming.addEventListener("change", () => {
-      state.roaming = toggleRoaming.checked;
+      persistSettings({ roaming: toggleRoaming.checked });
       render();
     });
 
     toggleWifi.addEventListener("change", () => {
-      state.wifi = toggleWifi.checked;
+      persistSettings({ wifi: toggleWifi.checked });
       render();
     });
 
     toggleNotifs.addEventListener("change", () => {
-      state.notifs = toggleNotifs.checked;
+      persistSettings({ notifs: toggleNotifs.checked });
       render();
     });
 
     toggleCharging.addEventListener("change", () => {
-      state.charging = toggleCharging.checked;
+      persistSettings({ charging: toggleCharging.checked });
       render();
     });
 
     toggleCamera.addEventListener("change", () => {
-      state.camera = toggleCamera.checked;
+      persistSettings({ camera: toggleCamera.checked });
       render();
     });
 
@@ -1245,30 +1333,109 @@
       mediaError.classList.add("hidden");
     }
 
-    function handleMediaFile(file) {
+    function revokeIfBlob(url) {
+      if (url && typeof url === "string" && url.startsWith("blob:")) {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function updateBackendBadge(backend) {
+      if (backend === "vercel-blob") {
+        dbStatusText.textContent = "Cloud Synced";
+        dbStatusDot.className = "w-1.5 h-1.5 rounded-full bg-[var(--success)]";
+      } else if (backend === "sqlite") {
+        dbStatusText.textContent = "DB Synced";
+        dbStatusDot.className = "w-1.5 h-1.5 rounded-full bg-[var(--success)]";
+      } else if (backend === "unconfigured") {
+        dbStatusText.textContent = "Connect Vercel Blob";
+        dbStatusDot.className = "w-1.5 h-1.5 rounded-full bg-[#f59e0b]";
+      } else {
+        dbStatusText.textContent = "Local Storage";
+        dbStatusDot.className = "w-1.5 h-1.5 rounded-full bg-[#f59e0b]";
+      }
+    }
+
+    async function hydrateFromStore(autoSelectMediaPreset) {
+      const snapshot = await window.MockupStore.fetchState();
+      updateBackendBadge(snapshot.backend);
+      Object.assign(state, snapshot.settings);
+      syncControlsFromState();
+
+      const media = snapshot.media;
+      if (media && media.url && (media.kind === "image" || media.kind === "video")) {
+        if (state.mediaUrl !== media.url) {
+          revokeIfBlob(state.mediaUrl);
+        }
+        state.mediaUrl = media.url;
+        state.mediaKind = media.kind;
+        state.mediaName = media.name || media.kind;
+        lastRestartNonce = Number(state.restartNonce) || 0;
+        if (autoSelectMediaPreset) {
+          state.preset = "media";
+        }
+      } else {
+        revokeIfBlob(state.mediaUrl);
+        state.mediaUrl = null;
+        state.mediaKind = null;
+        state.mediaName = "";
+        mediaVideo.pause();
+        mediaVideo.removeAttribute("src");
+        mediaVideo.load();
+        mediaImg.removeAttribute("src");
+      }
+      render();
+    }
+
+    async function handleMediaFile(file) {
       if (!file || !(file.type.startsWith("image/") || file.type.startsWith("video/"))) {
         showMediaError("Please choose a valid image or video file.");
         return;
       }
       clearMediaError();
-      if (state.mediaUrl) {
-        URL.revokeObjectURL(state.mediaUrl);
+      mediaDropzoneLabel.textContent = "Saving media...";
+
+      const isVideo = file.type.startsWith("video/");
+      let saved = null;
+      try {
+        saved = await window.MockupStore.saveMediaFile(file);
+      } catch {
+        mediaDropzoneLabel.textContent = "Upload image or video";
+        showMediaError("Could not save media. Please try another file.");
+        return;
       }
-      state.mediaUrl = URL.createObjectURL(file);
-      state.mediaKind = file.type.startsWith("video/") ? "video" : "image";
-      state.mediaName = file.name || (state.mediaKind === "video" ? "video" : "image");
-      if (state.mediaKind === "video") {
-        state.mediaFit = "cover";
+
+      if (isVideo) {
+        await window.MockupStore.saveSettingsAsync({
+          mediaFit: "cover",
+          videoPaused: false,
+          videoMuted: true,
+          videoLoop: true,
+          videoRate: 1
+        });
+        window.location.assign("/video");
+        return;
       }
+
+      mediaDropzoneLabel.textContent = "Upload image or video";
+      revokeIfBlob(state.mediaUrl);
+      state.mediaUrl = saved.url;
+      state.mediaKind = "image";
+      state.mediaName = saved.name || "image";
       state.preset = "media";
+      if (saved.isObjectUrl) {
+        updateBackendBadge("local");
+      }
       setShadeOpen(false);
       render();
     }
 
-    function clearMedia() {
-      if (state.mediaUrl) {
-        URL.revokeObjectURL(state.mediaUrl);
+    async function clearMedia() {
+      try {
+        await window.MockupStore.clearMediaFile();
+      } catch {
+        // Ignore storage error while clearing local preview
       }
+      revokeIfBlob(state.mediaUrl);
       state.mediaUrl = null;
       state.mediaKind = null;
       state.mediaName = "";
@@ -1294,14 +1461,49 @@
 
     fitButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.mediaFit = btn.dataset.fit;
+        persistSettings({ mediaFit: btn.dataset.fit });
         render();
       });
     });
 
     bgButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.mediaBg = btn.dataset.bg;
+        persistSettings({ mediaBg: btn.dataset.bg });
+        render();
+      });
+    });
+
+    toggleVideoTopBar.addEventListener("change", () => {
+      persistSettings({ showTopBarOnVideo: toggleVideoTopBar.checked });
+      render();
+    });
+
+    videoPlayPauseBtn.addEventListener("click", () => {
+      persistSettings({ videoPaused: !state.videoPaused });
+      render();
+    });
+
+    videoRestartBtn.addEventListener("click", () => {
+      persistSettings({
+        restartNonce: (Number(state.restartNonce) || 0) + 1,
+        videoPaused: false
+      });
+      render();
+    });
+
+    videoMuteBtn.addEventListener("click", () => {
+      persistSettings({ videoMuted: !(state.videoMuted !== false) });
+      render();
+    });
+
+    videoLoopBtn.addEventListener("click", () => {
+      persistSettings({ videoLoop: !(state.videoLoop !== false) });
+      render();
+    });
+
+    speedButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        persistSettings({ videoRate: Number(btn.dataset.rate) || 1 });
         render();
       });
     });
@@ -1330,7 +1532,7 @@
     bindDropTarget(phoneScreen, ["ring-2", "ring-[#2563eb]", "ring-inset"]);
 
     resetBtn.addEventListener("click", () => {
-      Object.assign(state, ORIGINAL_BAR_STATE);
+      persistSettings(ORIGINAL_BAR_STATE);
       powerSaveBtn.dataset.saved = "false";
       powerSaveBtn.textContent = "Power saving";
       powerSaveBtn.classList.add("bg-[#e93a2b]", "hover:bg-[#cf2f21]");
@@ -1340,8 +1542,23 @@
       render();
     });
 
+    window.MockupStore.subscribe((msg) => {
+      if (!msg) return;
+      if (msg.type === "settings") {
+        window.MockupStore.fetchState().then((snapshot) => {
+          updateBackendBadge(snapshot.backend);
+          Object.assign(state, snapshot.settings);
+          syncControlsFromState();
+          render();
+        });
+      } else if (msg.type === "media-updated" || msg.type === "media-cleared") {
+        hydrateFromStore(false);
+      }
+    });
+
     syncControlsFromState();
     render();
+    hydrateFromStore(true);
   </script>
 </body>
 </html>

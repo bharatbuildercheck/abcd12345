@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .status-bar {
+      position: relative;
+      z-index: 20;
+      height: 38px;
+      padding: 0 20px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: none;
+      width: 100%;
+      color: #1e2025;
+    }
+
+    .status-bar.hidden {
+      display: none;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: #1e2025;
+    }
+
+    .camera-cutout {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 38% 36%, #2c3140 0%, #0d0e12 58%, #040406 100%);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    .camera-cutout::after {
+      content: "";
+      position: absolute;
+      top: 2.5px;
+      left: 3px;
+      width: 3px;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(145, 175, 255, 0.35);
+    }
+
+    .battery-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5px;
+      flex: none;
+    }
+
+    .battery-body {
+      position: relative;
+      width: 28px;
+      height: 14.5px;
+      border-radius: 5px;
+      background: #9b9da4;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .battery-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: #e93a2b;
+      transition: width 180ms ease, background-color 180ms ease;
+    }
+
+    .battery-text {
+      position: relative;
+      z-index: 1;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .battery-nub {
+      width: 2px;
+      height: 6px;
+      border-radius: 0 1.5px 1.5px 0;
+      background: #9b9da4;
+    }
+
+    #fullVideo {
+      pointer-events: none;
+    }
+
+    #fullVideo::-webkit-media-controls,
+    #fullVideo::-webkit-media-controls-enclosure,
+    #fullVideo::-webkit-media-controls-panel,
+    #fullVideo::-webkit-media-controls-start-playback-button {
+      display: none !important;
+      -webkit-appearance: none;
+    }
+
+    .screen-scroll {
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .screen-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="rootWrap" class="w-screen h-dvh flex flex-col overflow-hidden bg-[#000000]">
+    <!-- Optional Status Bar (hidden by default so /video shows ONLY video) -->
+    <header id="statusBar" class="status-bar hidden" aria-label="Mobile status bar">
+      <span class="flex items-center gap-[7px] min-w-0">
+        <span id="sbTime" class="status-time">11:26</span>
+        <svg id="sbGoogle" width="13.5" height="13.5" viewBox="0 0 24 24" fill="#1E2025" aria-hidden="true" class="shrink-0">
+          <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
+        </svg>
+        <svg id="sbDots" width="14" height="4" viewBox="0 0 14 4" fill="#4E5158" aria-hidden="true" class="shrink-0">
+          <circle cx="2" cy="2" r="1.35" />
+          <circle cx="7" cy="2" r="1.35" />
+          <circle cx="12" cy="2" r="1.35" />
+        </svg>
+      </span>
+
+      <span id="sbCamera" class="camera-cutout" aria-hidden="true"></span>
+
+      <span class="flex items-center gap-[5.5px] shrink-0">
+        <svg id="sbRoaming" width="15.5" height="15.5" viewBox="0 0 16 16" aria-hidden="true" class="shrink-0">
+          <circle cx="8" cy="8" r="7.5" fill="#1E2025" />
+          <path d="M5.4 4.2h3.15c1.55 0 2.55.82 2.55 2.18 0 .98-.52 1.72-1.42 2.02l1.68 3.4H9.65l-1.45-3.1H6.85v3.1H5.4V4.2zm1.45 1.25v2.05h1.52c.78 0 1.25-.38 1.25-1.03s-.47-1.02-1.25-1.02H6.85z" fill="#FFFFFF" />
+        </svg>
+        <svg id="sbSignal" width="14.5" height="13" viewBox="0 0 16 14" aria-hidden="true" class="shrink-0">
+          <rect id="sigBar1" x="0.5" y="9.5" width="2.4" height="4" rx="1" fill="#1E2025" />
+          <rect id="sigBar2" x="4.5" y="6.8" width="2.4" height="6.7" rx="1" fill="#1E2025" />
+          <rect id="sigBar3" x="8.5" y="4.1" width="2.4" height="9.4" rx="1" fill="#1E2025" />
+          <rect id="sigBar4" x="12.5" y="1.4" width="2.4" height="12.1" rx="1" fill="#1E2025" />
+        </svg>
+        <svg id="sbWifi" width="17" height="14" viewBox="0 0 20 16" aria-hidden="true" class="shrink-0">
+          <path d="M1.6 5.9 A9.9 9.9 0 0 1 15.4 5.9" fill="none" stroke="#1E2025" stroke-width="1.65" stroke-linecap="round" />
+          <path d="M3.7 8.1 A6.9 6.9 0 0 1 13.3 8.1" fill="none" stroke="#1E2025" stroke-width="1.65" stroke-linecap="round" />
+          <path d="M5.8 10.3 A3.9 3.9 0 0 1 11.2 10.3" fill="none" stroke="#1E2025" stroke-width="1.65" stroke-linecap="round" />
+          <circle cx="8.5" cy="13.2" r="1.25" fill="#1E2025" />
+          <path d="M16.2 9.4l2.1 2.4h-4.2z" fill="#1E2025" />
+          <path d="M16.2 15.4l2.1-2.4h-4.2z" fill="#1E2025" />
+        </svg>
+        <span id="sbBattery" class="battery-wrap" role="img" aria-label="Battery 17 percent">
+          <span id="sbBatteryBody" class="battery-body">
+            <span id="sbBatteryFill" class="battery-fill" style="width: 21%; background: #E93A2B;"></span>
+            <span id="sbBatteryText" class="battery-text">17</span>
+          </span>
+          <span id="sbBatteryNub" class="battery-nub" aria-hidden="true"></span>
+        </span>
+      </span>
+    </header>
+
+    <!-- Full-page Video Stage (fills 100vw × 100dvh when status bar is hidden) -->
+    <main id="videoStage" class="relative flex-1 min-h-0 w-full overflow-hidden bg-[#000000]">
+      <video
+        id="fullVideo"
+        autoplay
+        muted
+        loop
+        playsinline
+        disablepictureinpicture
+        class="hidden absolute inset-0 w-full h-full object-cover"
+      ></video>
+
+      <!-- Empty State (shown only when no video is saved) -->
+      <div id="videoEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center px-6 text-center gap-3 bg-[#ffffff] text-[#1e2025]">
+        <div class="w-14 h-14 rounded-2xl bg-[#f4f5f8] border border-dashed border-[#c7cbd5] flex items-center justify-center text-[#4e5158]">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="23 7 16 12 23 17 23 7" />
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <p class="text-sm font-semibold text-[#1e2025]">No video uploaded yet</p>
+          <p class="text-xs text-[#646973]">Upload a clip from the Home Media section to display it here.</p>
+        </div>
+        <a
+          href="/"
+          class="mt-1 rounded-full bg-[#1e2025] text-white text-xs font-medium px-4 py-2 hover:bg-[#323640] transition-colors"
+        >
+          Back to Home to Upload Video
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <script src="/media-store.js"></script>
+  <script>
+    const rootWrap = document.getElementById("rootWrap");
+    const statusBar = document.getElementById("statusBar");
+    const sbTime = document.getElementById("sbTime");
+    const sbGoogle = document.getElementById("sbGoogle");
+    const sbDots = document.getElementById("sbDots");
+    const sbCamera = document.getElementById("sbCamera");
+    const sbRoaming = document.getElementById("sbRoaming");
+    const sbSignal = document.getElementById("sbSignal");
+    const sbWifi = document.getElementById("sbWifi");
+    const sbBattery = document.getElementById("sbBattery");
+    const sbBatteryBody = document.getElementById("sbBatteryBody");
+    const sbBatteryFill = document.getElementById("sbBatteryFill");
+    const sbBatteryText = document.getElementById("sbBatteryText");
+    const sbBatteryNub = document.getElementById("sbBatteryNub");
+    const sigBars = [
+      document.getElementById("sigBar1"),
+      document.getElementById("sigBar2"),
+      document.getElementById("sigBar3"),
+      document.getElementById("sigBar4")
+    ];
+
+    const videoStage = document.getElementById("videoStage");
+    const fullVideo = document.getElementById("fullVideo");
+    const videoEmptyState = document.getElementById("videoEmptyState");
+
+    let activeVideoUrl = null;
+    let lastRestartNonce = 0;
+
+    function revokeIfBlob(url) {
+      if (url && typeof url === "string" && url.startsWith("blob:")) {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function applyStatusBar(settings) {
+      const showBar = Boolean(settings.showTopBarOnVideo);
+      statusBar.classList.toggle("hidden", !showBar);
+
+      const displayTime = String(settings.time || "11:26").trim() || "11:26";
+      sbTime.textContent = displayTime;
+
+      const fontSize = Math.max(10, Math.min(20, Number(settings.barFontSize) || 14));
+      const scale = fontSize / 14;
+      sbTime.style.fontSize = `${fontSize}px`;
+      statusBar.style.height = `${Math.max(30, Math.round(38 * scale))}px`;
+
+      sbGoogle.style.width = `${(13.5 * scale).toFixed(2)}px`;
+      sbGoogle.style.height = `${(13.5 * scale).toFixed(2)}px`;
+      sbDots.style.width = `${(14 * scale).toFixed(2)}px`;
+      sbDots.style.height = `${(4 * scale).toFixed(2)}px`;
+      sbRoaming.style.width = `${(15.5 * scale).toFixed(2)}px`;
+      sbRoaming.style.height = `${(15.5 * scale).toFixed(2)}px`;
+      sbSignal.style.width = `${(14.5 * scale).toFixed(2)}px`;
+      sbSignal.style.height = `${(13 * scale).toFixed(2)}px`;
+      sbWifi.style.width = `${(17 * scale).toFixed(2)}px`;
+      sbWifi.style.height = `${(14 * scale).toFixed(2)}px`;
+      sbBatteryBody.style.width = `${(28 * scale).toFixed(2)}px`;
+      sbBatteryBody.style.height = `${(14.5 * scale).toFixed(2)}px`;
+      sbBatteryBody.style.borderRadius = `${(5 * scale).toFixed(2)}px`;
+      sbBatteryText.style.fontSize = `${(10.5 * scale).toFixed(2)}px`;
+      sbBatteryNub.style.width = `${(2 * scale).toFixed(2)}px`;
+      sbBatteryNub.style.height = `${(6 * scale).toFixed(2)}px`;
+
+      sbGoogle.style.display = settings.notifs ? "block" : "none";
+      sbDots.style.display = settings.notifs ? "block" : "none";
+      sbRoaming.style.display = settings.roaming ? "block" : "none";
+      sbWifi.style.display = settings.wifi ? "block" : "none";
+      sbCamera.style.display = settings.camera ? "block" : "none";
+
+      sigBars.forEach((bar, index) => {
+        bar.setAttribute("fill", index < Number(settings.signal) ? "#1E2025" : "#D1D3DA");
+      });
+
+      const pct = Math.max(1, Math.min(100, Number(settings.battery) || 17));
+      sbBatteryText.textContent = String(pct);
+      sbBattery.setAttribute(
+        "aria-label",
+        `Battery ${pct} percent${settings.charging ? ", charging" : ""}`
+      );
+      const visualFill = pct === 17 ? 21 : Math.max(pct, 8);
+      sbBatteryFill.style.width = `${visualFill}%`;
+      if (settings.charging) {
+        sbBatteryFill.style.background = "#16A34A";
+      } else if (pct <= 20) {
+        sbBatteryFill.style.background = "#E93A2B";
+      } else {
+        sbBatteryFill.style.background = "#1E2025";
+      }
+    }
+
+    function applyVideoSettings(settings) {
+      const fit = settings.mediaFit === "contain" || settings.mediaFit === "scroll"
+        ? settings.mediaFit
+        : "cover";
+      const bg = settings.mediaBg === "white" ? "#ffffff" : "#000000";
+      document.body.style.background = bg;
+      rootWrap.style.background = bg;
+      videoStage.style.background = bg;
+
+      if (fit === "scroll") {
+        videoStage.className = "relative flex-1 min-h-0 w-full screen-scroll block overflow-y-auto";
+        fullVideo.className = activeVideoUrl ? "w-full h-auto block" : "hidden";
+      } else {
+        videoStage.className = "relative flex-1 min-h-0 w-full overflow-hidden";
+        fullVideo.className = activeVideoUrl
+          ? (fit === "contain"
+            ? "absolute inset-0 w-full h-full object-contain"
+            : "absolute inset-0 w-full h-full object-cover")
+          : "hidden";
+      }
+
+      fullVideo.controls = false;
+      fullVideo.playsInline = true;
+      fullVideo.loop = settings.videoLoop !== false;
+      fullVideo.muted = settings.videoMuted !== false;
+      fullVideo.playbackRate = Number(settings.videoRate) || 1;
+
+      if (activeVideoUrl) {
+        if (typeof settings.restartNonce === "number" && settings.restartNonce !== lastRestartNonce) {
+          lastRestartNonce = settings.restartNonce;
+          try {
+            fullVideo.currentTime = 0;
+          } catch {
+            // Ignore before metadata loads
+          }
+          if (!settings.videoPaused) {
+            fullVideo.play().catch(() => {});
+          }
+          return;
+        }
+
+        if (settings.videoPaused) {
+          fullVideo.pause();
+        } else if (fullVideo.paused) {
+          fullVideo.play().catch(() => {});
+        }
+      }
+    }
+
+    function applyAllSettings(settingsOverride) {
+      const settings = settingsOverride || window.MockupStore.loadSettings();
+      applyStatusBar(settings);
+      applyVideoSettings(settings);
+    }
+
+    async function syncFromStore() {
+      const snapshot = await window.MockupStore.fetchState();
+      const settings = snapshot.settings;
+      const media = snapshot.media;
+
+      if (media && media.kind === "video" && media.url) {
+        videoEmptyState.classList.add("hidden");
+        if (activeVideoUrl !== media.url) {
+          revokeIfBlob(activeVideoUrl);
+          activeVideoUrl = media.url;
+          fullVideo.src = activeVideoUrl;
+          fullVideo.load();
+          lastRestartNonce = Number(settings.restartNonce) || 0;
+        }
+        applyAllSettings(settings);
+      } else {
+        revokeIfBlob(activeVideoUrl);
+        activeVideoUrl = null;
+        fullVideo.pause();
+        fullVideo.removeAttribute("src");
+        fullVideo.load();
+        fullVideo.className = "hidden";
+        videoEmptyState.classList.remove("hidden");
+        applyAllSettings(settings);
+      }
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        window.location.assign("/");
+      }
+    });
+
+    window.MockupStore.subscribe((msg) => {
+      if (!msg) return;
+      if (msg.type === "settings") {
+        window.MockupStore.fetchState().then((snapshot) => {
+          applyAllSettings(snapshot.settings);
+        });
+      } else if (msg.type === "media-updated" || msg.type === "media-cleared") {
+        syncFromStore();
+      }
+    });
+
+    const initialSettings = window.MockupStore.loadSettings();
+    lastRestartNonce = Number(initialSettings.restartNonce) || 0;
+    applyAllSettings(initialSettings);
+    syncFromStore();
+  </script>
+</body>
+</html>
