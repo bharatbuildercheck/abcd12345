@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Screen — Status Bar Mockup</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f4f5f8;
+      --foreground: #18191d;
+      --card: #ffffff;
+      --border: #e2e5ec;
+      --muted-foreground: #646973;
+      --primary: #1e2025;
+      --primary-foreground: #ffffff;
+      --link: #2563eb;
+      --success: #16a34a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #111318;
+        --foreground: #f3f4f6;
+        --card: #1a1d24;
+        --border: #2c313c;
+        --muted-foreground: #9ca3af;
+        --primary: #f3f4f6;
+        --primary-foreground: #111318;
+        --link: #60a5fa;
+        --success: #22c55e;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Realistic titanium phone bezel */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 399px;
+      padding: 12px;
+      border-radius: 52px;
+      background: linear-gradient(145deg, #32353d 0%, #1c1e23 48%, #282b33 100%);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+        0 2px 6px rgba(0, 0, 0, 0.35) inset,
+        0 28px 60px -18px rgba(0, 0, 0, 0.45),
+        0 10px 22px -10px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Subtle side hardware buttons */
+    .phone-btn {
+      position: absolute;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #434752, #22252b);
+      pointer-events: none;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      max-width: 375px;
+      aspect-ratio: 375 / 780;
+      height: 780px;
+      border-radius: 42px;
+      background: #ffffff;
+      color: #1e2025;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+    }
+
+    #mediaVideo {
+      pointer-events: none;
+    }
+
+    #mediaVideo::-webkit-media-controls,
+    #mediaVideo::-webkit-media-controls-enclosure,
+    #mediaVideo::-webkit-media-controls-panel,
+    #mediaVideo::-webkit-media-controls-start-playback-button {
+      display: none !important;
+      -webkit-appearance: none;
+    }
+
+    /* Exact recreated One UI status bar */
+    .status-bar {
+      position: relative;
+      z-index: 30;
+      height: 38px;
+      padding: 0 20px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: none;
+      width: 100%;
+      border: 0;
+      cursor: pointer;
+      color: #1e2025;
+      transition: background-color 150ms ease;
+    }
+
+    .status-bar:hover {
+      background: #f7f8fa;
+    }
+
+    .status-bar:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: #1e2025;
+    }
+
+    .camera-cutout {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 38% 36%, #2c3140 0%, #0d0e12 58%, #040406 100%);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    .camera-cutout::after {
+      content: "";
+      position: absolute;
+      top: 2.5px;
+      left: 3px;
+      width: 3px;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(145, 175, 255, 0.35);
+    }
+
+    /* One UI 7 battery pill */
+    .battery-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5px;
+      flex: none;
+    }
+
+    .battery-body {
+      position: relative;
+      width: 28px;
+      height: 14.5px;
+      border-radius: 5px;
+      background: #9b9da4;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .battery-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: #e93a2b;
+      transition: width 180ms ease, background-color 180ms ease;
+    }
+
+    .battery-text {
+      position: relative;
+      z-index: 1;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .battery-nub {
+      width: 2px;
+      height: 6px;
+      border-radius: 0 1.5px 1.5px 0;
+      background: #9b9da4;
+    }
+
+    /* Notification shade slide transition */
+    .shade-overlay {
+      position: absolute;
+      inset: 38px 0 0 0;
+      z-index: 25;
+      background: rgba(244, 245, 248, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transform: translateY(-102%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shade-overlay.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Toggle switch styling */
+    .ctrl-switch {
+      appearance: none;
+      width: 36px;
+      height: 20px;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--foreground) 22%, transparent);
+      position: relative;
+      cursor: pointer;
+      flex: none;
+      transition: background-color 160ms ease;
+    }
+
+    .ctrl-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 160ms ease;
+    }
+
+    .ctrl-switch:checked {
+      background: var(--primary);
+    }
+
+    .ctrl-switch:checked::after {
+      transform: translateX(16px);
+    }
+
+    .ctrl-switch:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .screen-scroll {
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .screen-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6 lg:p-8">
+  <div class="max-w-5xl mx-auto flex flex-col gap-6">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <h1 class="text-lg font-semibold tracking-tight text-[var(--foreground)]">Mobile Screen with Recreated Status Bar</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Tap the status bar on the phone to pull down the notification shade, or customize icons live on the right.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]" aria-hidden="true"></span>
+          375 × 780
+        </span>
+      </div>
+    </header>
+
+    <!-- Main workspace -->
+    <main class="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+      <!-- Phone Preview Column -->
+      <section aria-label="Mobile device preview" class="w-full max-w-[399px] flex flex-col items-center gap-3 shrink-0">
+        <div class="phone-frame">
+          <!-- Side hardware buttons -->
+          <span class="phone-btn" style="right: -3px; top: 158px; height: 54px;" aria-hidden="true"></span>
+          <span class="phone-btn" style="right: -3px; top: 234px; height: 86px;" aria-hidden="true"></span>
+
+          <div class="phone-screen" id="phoneScreen">
+            <!-- Exact Status Bar -->
+            <button
+              type="button"
+              id="statusBarBtn"
+              class="status-bar"
+              aria-expanded="false"
+              aria-controls="notificationShade"
+              aria-label="Toggle notification shade"
+              title="Tap to open or close notification shade"
+            >
+              <!-- Left cluster -->
+              <span class="flex items-center gap-[7px] min-w-0">
+                <span id="sbTime" class="status-time">11:26</span>
+
+                <!-- Google G icon -->
+                <svg id="sbGoogle" width="13.5" height="13.5" viewBox="0 0 24 24" fill="#1E2025" aria-hidden="true" class="shrink-0">
+                  <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
+                </svg>
+
+                <!-- Notification overflow dots -->
+                <svg id="sbDots" width="14" height="4" viewBox="0 0 14 4" fill="#4E5158" aria-hidden="true" class="shrink-0">
+                  <circle cx="2" cy="2" r="1.35" />
+                  <circle cx="7" cy="2" r="1.35" />
+                  <circle cx="12" cy="2" r="1.35" />
+                </svg>
+              </span>
+
+              <!-- Punch-hole front camera -->
+              <span id="sbCamera" class="camera-cutout" aria-hidden="true"></span>
+
+              <!-- Right cluster -->
+              <span class="flex items-center gap-[5.5px] shrink-0">
+                <!-- Roaming R badge -->
+                <svg id="sbRoaming" width="15.5" height="15.5" viewBox="0 0 16 16" aria-hidden="true" class="shrink-0">
+                  <circle cx="8" cy="8" r="7.5" fill="#1E2025" />
+                  <path d="M5.4 4.2h3.15c1.55 0 2.55.82 2.55 2.18 0 .98-.52 1.72-1.42 2.02l1.68 3.4H9.65l-1.45-3.1H6.85v3.1H5.4V4.2zm1.45 1.25v2.05h1.52c.78 0 1.25-.38 1.25-1.03s-.47-1.02-1.25-1.02H6.85z" fill="#FFFFFF" />
+                </svg>
+
+                <!-- Cellular signal (4 ascending rounded bars) -->
+                <svg id="sbSignal" width="14.5" height="13" viewBox="0 0 16 14" aria-hidden="true" class="shrink-0">
+                  <rect id="sigBar1" x="0.5" y="9.5" width="2.4" height="4" rx="1" fill="#1E2025" />
+                  <rect id="sigBar2" x="4.5" y="6.8" width="2.4" height="6.7" rx="1" fill="#1E2025" />
+                  <rect id="sigBar3" x="8.5" y="4.1" width="2.4" height="9.4" rx="1" fill="#1E2025" />
+                  <rect id="sigBar4" x="12.5" y="1.4" width="2.4" height="12.1" rx="1" fill="#1E2025" />
+                </svg>
+
+                <!-- Wi-Fi + up/down activity arrows -->
+                <svg id="sbWifi" width="17" height="14" viewBox="0 0 20 16" aria-hidden="true" class="shrink-0">
+                  <path d="M1.6 5.9 A9.9 9.9 0 0 1 15.4 5.9" fill="none" stroke="#1E2025" stroke-width="1.65" stroke-linecap="round" />
+                  <path d="M3.7 8.1 A6.9 6.9 0 0 1 13.3 8.1" fill="none" stroke="#1E2025" stroke-width="1.65" stroke-linecap="round" />
+                  <path d="M5.8 10.3 A3.9 3.9 0 0 1 11.2 10.3" fill="none" stroke="#1E2025" stroke-width="1.65" stroke-linecap="round" />
+                  <circle cx="8.5" cy="13.2" r="1.25" fill="#1E2025" />
+                  <path d="M16.2 9.4l2.1 2.4h-4.2z" fill="#1E2025" />
+                  <path d="M16.2 15.4l2.1-2.4h-4.2z" fill="#1E2025" />
+                </svg>
+
+                <!-- One UI 7 Battery Pill -->
+                <span id="sbBattery" class="battery-wrap" role="img" aria-label="Battery 17 percent">
+                  <span id="sbBatteryBody" class="battery-body">
+                    <span id="sbBatteryFill" class="battery-fill" style="width: 21%; background: #E93A2B;"></span>
+                    <span id="sbBatteryText" class="battery-text">17</span>
+                  </span>
+                  <span id="sbBatteryNub" class="battery-nub" aria-hidden="true"></span>
+                </span>
+              </span>
+            </button>
+
+            <!-- Dropdown Notification Shade -->
+            <div id="notificationShade" class="shade-overlay" aria-hidden="true">
+              <div class="px-5 pt-4 pb-3 flex items-center justify-between">
+                <div>
+                  <div id="shadeTime" class="text-2xl font-semibold tracking-tight text-[#1e2025] tabular-nums leading-none">11:26</div>
+                  <div class="text-xs text-[#646973] mt-1">Tue, Dec 22</div>
+                </div>
+                <button
+                  type="button"
+                  id="closeShadeBtn"
+                  class="rounded-full bg-white border border-[#e3e5ea] px-3 py-1.5 text-xs font-medium text-[#1e2025] hover:bg-[#f0f2f6]"
+                >
+                  Close
+                </button>
+              </div>
+
+              <!-- Quick Toggles -->
+              <div class="px-4 grid grid-cols-3 gap-2">
+                <button type="button" data-quick="wifi" class="quick-tile flex flex-col items-center gap-1.5 rounded-2xl bg-[#1e2025] text-white py-3 px-2 text-xs font-medium">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+                    <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+                    <circle cx="12" cy="20" r="1" fill="currentColor" />
+                  </svg>
+                  Wi-Fi
+                </button>
+                <button type="button" data-quick="roaming" class="quick-tile flex flex-col items-center gap-1.5 rounded-2xl bg-[#1e2025] text-white py-3 px-2 text-xs font-medium">
+                  <span class="w-4 h-4 rounded-full border border-current flex items-center justify-center text-[10px] font-bold leading-none" aria-hidden="true">R</span>
+                  Roaming
+                </button>
+                <button type="button" data-quick="saver" class="quick-tile flex flex-col items-center gap-1.5 rounded-2xl bg-white border border-[#e3e5ea] text-[#1e2025] py-3 px-2 text-xs font-medium">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="7" width="16" height="10" rx="2" />
+                    <path d="M22 11v2" />
+                  </svg>
+                  Saver
+                </button>
+              </div>
+
+              <!-- Notification Cards -->
+              <div class="px-4 mt-4 space-y-2.5 flex-1">
+                <div class="rounded-2xl bg-white border border-[#e5e7ec] p-3.5 shadow-sm">
+                  <div class="flex items-center justify-between text-xs text-[#646973]">
+                    <span class="inline-flex items-center gap-1.5 font-medium text-[#1e2025]">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="#1E2025" aria-hidden="true">
+                        <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
+                      </svg>
+                      Google
+                    </span>
+                    <span>Now</span>
+                  </div>
+                  <div class="text-sm font-medium text-[#1e2025] mt-1">Daily Briefing Ready</div>
+                  <div class="text-xs text-[#646973] mt-0.5">Clear skies tonight · 22°C, plus 3 updates.</div>
+                </div>
+
+                <div id="shadeBatteryCard" class="rounded-2xl bg-[#fff5f4] border border-[#f8d0cc] p-3.5 shadow-sm">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-[#c52b1f]">Battery low</span>
+                    <span id="shadeBatteryPct" class="font-mono font-semibold text-[#c52b1f] tabular-nums">17%</span>
+                  </div>
+                  <div class="text-xs text-[#5d4240] mt-1">Turn on Power saving to extend usage through the evening.</div>
+                </div>
+
+                <div class="rounded-2xl bg-white border border-[#e5e7ec] p-3.5 shadow-sm">
+                  <div class="flex items-center justify-between text-xs text-[#646973]">
+                    <span class="font-medium text-[#1e2025]">Messages</span>
+                    <span>14m ago</span>
+                  </div>
+                  <div class="text-sm font-medium text-[#1e2025] mt-1">Aarav Sharma</div>
+                  <div class="text-xs text-[#646973] mt-0.5">Just landed — roaming switched on automatically.</div>
+                </div>
+              </div>
+
+              <!-- Shade grab handle -->
+              <button
+                type="button"
+                id="shadeHandleBtn"
+                class="w-full py-3.5 flex items-center justify-center"
+                aria-label="Close notification shade"
+              >
+                <span class="w-14 h-1 rounded-full bg-[#c4c8d1]"></span>
+              </button>
+            </div>
+
+            <!-- Screen Preset: Today (Default) -->
+            <div id="viewToday" class="screen-view screen-scroll flex-1 bg-[#ffffff] flex flex-col">
+              <div class="px-5 pt-4 pb-2 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium text-[#6c717d]">Tuesday, Dec 22</p>
+                  <h2 class="text-2xl font-bold tracking-tight text-[#1e2025]">Today</h2>
+                </div>
+                <div class="w-9 h-9 rounded-full bg-[#eef0f5] border border-[#e2e5ec] flex items-center justify-center text-xs font-semibold text-[#1e2025]">
+                  AK
+                </div>
+              </div>
+
+              <!-- Google Search Pill -->
+              <div class="px-5 mt-2">
+                <div class="flex items-center gap-2.5 rounded-full bg-[#f4f5f8] border border-[#e6e8ee] px-4 py-2.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#1E2025" aria-hidden="true">
+                    <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
+                  </svg>
+                  <span class="text-sm text-[#6f7480] flex-1">Search apps, web, or files</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4e5158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="22" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Weather / Glance Card -->
+              <div class="px-5 mt-4">
+                <div class="rounded-3xl bg-[#1e2025] text-white p-4 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs text-[#b5b9c4]">Roaming · Bengaluru</div>
+                    <div class="text-3xl font-semibold tracking-tight mt-0.5 tabular-nums">22°</div>
+                    <div class="text-xs text-[#c7cbd5] mt-1">Mostly clear · H 25° L 16°</div>
+                  </div>
+                  <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Low Battery Callout Card -->
+              <div id="todayBatteryAlert" class="px-5 mt-3">
+                <div class="rounded-2xl bg-[#fff4f2] border border-[#f8d1cc] px-4 py-3 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-[#b42318]">
+                      <span id="todayBatteryPct">17%</span> battery remaining
+                    </div>
+                    <div class="text-xs text-[#694946] mt-0.5">About 1 hr 40 min left</div>
+                  </div>
+                  <button type="button" id="powerSaveBtn" class="shrink-0 rounded-full bg-[#e93a2b] text-white text-xs font-semibold px-3 py-1.5 hover:bg-[#cf2f21]">
+                    Power saving
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick App Shortcuts Row -->
+              <div class="px-5 mt-5">
+                <div class="text-xs font-semibold text-[#6c717d] mb-2.5">Quick Apps</div>
+                <div class="grid grid-cols-4 gap-3 text-center">
+                  <div class="flex flex-col items-center gap-1.5">
+                    <div class="w-12 h-12 rounded-2xl bg-[#f1f3f7] border border-[#e6e8ee] flex items-center justify-center">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e2025" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                      </svg>
+                    </div>
+                    <span class="text-xs text-[#3b3f47]">Phone</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1.5">
+                    <div class="w-12 h-12 rounded-2xl bg-[#f1f3f7] border border-[#e6e8ee] flex items-center justify-center">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e2025" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
+                    </div>
+                    <span class="text-xs text-[#3b3f47]">Chats</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1.5">
+                    <div class="w-12 h-12 rounded-2xl bg-[#f1f3f7] border border-[#e6e8ee] flex items-center justify-center">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e2025" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="M21 15l-5-5L5 21" />
+                      </svg>
+                    </div>
+                    <span class="text-xs text-[#3b3f47]">Gallery</span>
+                  </div>
+                  <div class="flex flex-col items-center gap-1.5">
+                    <div class="w-12 h-12 rounded-2xl bg-[#f1f3f7] border border-[#e6e8ee] flex items-center justify-center">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e2025" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                      </svg>
+                    </div>
+                    <span class="text-xs text-[#3b3f47]">Settings</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recent Activity List -->
+              <div class="px-5 mt-5 pb-4 flex-1">
+                <div class="text-xs font-semibold text-[#6c717d] mb-2">Recent Activity</div>
+                <div class="divide-y divide-[#eef0f4] rounded-2xl border border-[#eaecf0] bg-[#fafbfc] px-3.5">
+                  <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium text-[#1e2025] truncate">Google Travel</div>
+                      <div class="text-xs text-[#6c717d] truncate">Boarding pass updated</div>
+                    </div>
+                    <span class="text-xs text-[#6c717d] tabular-nums shrink-0">11:12</span>
+                  </div>
+                  <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium text-[#1e2025] truncate">Roaming active</div>
+                      <div class="text-xs text-[#6c717d] truncate">Connected to partner LTE</div>
+                    </div>
+                    <span class="text-xs text-[#6c717d] tabular-nums shrink-0">10:48</span>
+                  </div>
+                  <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium text-[#1e2025] truncate">Hotel Check-in</div>
+                      <div class="text-xs text-[#6c717d] truncate">Confirmed for 2:00 PM</div>
+                    </div>
+                    <span class="text-xs text-[#6c717d] tabular-nums shrink-0">09:30</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom 4-icon Nav Bar -->
+              <nav aria-label="Phone bottom navigation" class="mt-auto border-t border-[#eceef2] bg-white px-6 py-2.5 flex items-center justify-between text-[#646973]">
+                <span class="flex flex-col items-center gap-0.5 text-[#1e2025]">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z" />
+                  </svg>
+                  <span class="text-xs font-medium">Home</span>
+                </span>
+                <span class="flex flex-col items-center gap-0.5">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M21 21l-4.35-4.35" />
+                  </svg>
+                  <span class="text-xs">Search</span>
+                </span>
+                <span class="flex flex-col items-center gap-0.5">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  </svg>
+                  <span class="text-xs">Alerts</span>
+                </span>
+                <span class="flex flex-col items-center gap-0.5">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c1.8-4 14.2-4 16 0" />
+                  </svg>
+                  <span class="text-xs">Profile</span>
+                </span>
+              </nav>
+            </div>
+
+            <!-- Screen Preset: Messages -->
+            <div id="viewMessages" class="screen-view screen-scroll hidden flex-1 bg-[#ffffff] flex flex-col">
+              <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-[#eceef2]">
+                <h2 class="text-2xl font-bold tracking-tight text-[#1e2025]">Messages</h2>
+                <span class="rounded-full bg-[#f2f4f8] px-2.5 py-1 text-xs font-medium text-[#3b3f47]">3 unread</span>
+              </div>
+
+              <div class="divide-y divide-[#eef0f4] px-5 flex-1">
+                <div class="py-3.5 flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[#1e2025] text-white flex items-center justify-center text-xs font-semibold shrink-0">AS</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-semibold text-[#1e2025] truncate">Aarav Sharma</span>
+                      <span class="text-xs text-[#646973] tabular-nums shrink-0">11:12</span>
+                    </div>
+                    <p class="text-xs text-[#4e5158] mt-0.5 truncate">Just landed — roaming switched on automatically.</p>
+                  </div>
+                </div>
+
+                <div class="py-3.5 flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[#e8ecf4] text-[#1e2025] flex items-center justify-center text-xs font-semibold shrink-0">MN</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-semibold text-[#1e2025] truncate">Maya Nair</span>
+                      <span class="text-xs text-[#646973] tabular-nums shrink-0">10:41</span>
+                    </div>
+                    <p class="text-xs text-[#4e5158] mt-0.5 truncate">Coffee at 12:30 near Indiranagar works for me!</p>
+                  </div>
+                </div>
+
+                <div class="py-3.5 flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[#fff1ef] text-[#c52b1f] flex items-center justify-center text-xs font-semibold shrink-0">CR</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-semibold text-[#1e2025] truncate">Carrier Alert</span>
+                      <span class="text-xs text-[#646973] tabular-nums shrink-0">09:58</span>
+                    </div>
+                    <p class="text-xs text-[#4e5158] mt-0.5 truncate">Welcome! International data roaming is active.</p>
+                  </div>
+                </div>
+
+                <div class="py-3.5 flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[#eef0f4] text-[#4e5158] flex items-center justify-center text-xs font-semibold shrink-0">GT</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-medium text-[#1e2025] truncate">Group · Weekend Trip</span>
+                      <span class="text-xs text-[#646973] tabular-nums shrink-0">Yesterday</span>
+                    </div>
+                    <p class="text-xs text-[#646973] mt-0.5 truncate">Uploaded the hotel booking PDF to the folder.</p>
+                  </div>
+                </div>
+
+                <div class="py-3.5 flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[#eef0f4] text-[#4e5158] flex items-center justify-center text-xs font-semibold shrink-0">BK</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-medium text-[#1e2025] truncate">Cab Dispatch</span>
+                      <span class="text-xs text-[#646973] tabular-nums shrink-0">Yesterday</span>
+                    </div>
+                    <p class="text-xs text-[#646973] mt-0.5 truncate">Your driver is waiting outside Terminal 2.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 border-t border-[#eceef2] bg-white">
+                <div class="rounded-full bg-[#f4f5f8] border border-[#e6e8ee] px-4 py-2 text-xs text-[#6c717d]">
+                  Search conversations
+                </div>
+              </div>
+            </div>
+
+            <!-- Screen Preset: Media Upload -->
+            <div id="viewMedia" class="screen-view hidden flex-1 bg-[#ffffff] flex flex-col min-h-0 relative">
+              <!-- Empty state -->
+              <div id="mediaEmptyState" class="flex-1 flex flex-col items-center justify-center px-8 text-center gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-[#f4f5f8] border border-dashed border-[#c7cbd5] flex items-center justify-center text-[#4e5158]">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-semibold text-[#1e2025]">Upload an image or video</p>
+                  <p class="text-xs text-[#646973]">Click below or drag &amp; drop onto the screen</p>
+                </div>
+                <button
+                  type="button"
+                  id="screenUploadBtn"
+                  class="mt-1 rounded-full bg-[#1e2025] text-white text-xs font-medium px-4 py-2 hover:bg-[#323640] transition-colors"
+                >
+                  Choose Media
+                </button>
+              </div>
+
+              <!-- Active media stage -->
+              <div id="mediaStage" class="hidden relative flex-1 min-h-0 w-full overflow-hidden bg-[#ffffff]">
+                <img id="mediaImg" alt="Uploaded media preview" class="hidden absolute inset-0 w-full h-full object-cover" />
+                <video id="mediaVideo" autoplay muted loop playsinline disablepictureinpicture class="hidden absolute inset-0 w-full h-full object-cover"></video>
+              </div>
+            </div>
+
+            <!-- Screen Preset: Blank Canvas -->
+            <div id="viewBlank" class="screen-view hidden flex-1 bg-[#ffffff] flex items-center justify-center px-8 text-center">
+              <p class="text-xs text-[#9ca0aa]">
+                Blank canvas — exact status bar above and gesture pill below.
+              </p>
+            </div>
+
+            <!-- Android Bottom Gesture Pill -->
+            <div class="h-6 bg-white flex items-center justify-center flex-none">
+              <span class="w-[108px] h-[4px] rounded-full bg-[#2b2e36]/80" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Controls Panel -->
+      <aside aria-label="Status bar controls" class="w-full lg:w-[340px] rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-5">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Screen &amp; Bar Controls</h2>
+          <button
+            type="button"
+            id="resetBtn"
+            class="text-xs font-medium text-[var(--link)] hover:underline"
+          >
+            Reset to Original Bar
+          </button>
+        </div>
+
+        <!-- Screen preset selector -->
+        <div class="space-y-2">
+          <label class="text-xs font-medium text-[var(--muted-foreground)] block">Screen Preset</label>
+          <div class="grid grid-cols-4 gap-1 rounded-xl bg-[var(--background)] border border-[var(--border)] p-1" role="group" aria-label="Screen preset">
+            <button type="button" data-preset="today" class="preset-btn rounded-lg py-1.5 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Today</button>
+            <button type="button" data-preset="messages" class="preset-btn rounded-lg py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Messages</button>
+            <button type="button" data-preset="media" class="preset-btn rounded-lg py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Media</button>
+            <button type="button" data-preset="blank" class="preset-btn rounded-lg py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Blank</button>
+          </div>
+        </div>
+
+        <!-- Upload Media Controls -->
+        <div class="space-y-2.5">
+          <label class="text-xs font-medium text-[var(--muted-foreground)] block">Upload Media</label>
+          <input id="mediaInput" type="file" accept="image/*,video/*" class="sr-only" />
+          <label
+            id="mediaDropzone"
+            for="mediaInput"
+            class="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] px-3 py-3.5 text-center cursor-pointer transition-colors hover:border-[var(--primary)]"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--muted-foreground)]" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span class="text-xs font-medium text-[var(--foreground)]">Upload image or video</span>
+            <span class="text-xs text-[var(--muted-foreground)]">PNG, JPG, GIF, WebP, MP4, WebM · Drag &amp; drop</span>
+          </label>
+          <p id="mediaError" role="alert" class="hidden text-xs text-[#dc2626]"></p>
+
+          <div id="mediaControls" class="hidden rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-3">
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="mediaTypeBadge" class="shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold font-mono bg-[var(--primary)] text-[var(--primary-foreground)]">IMAGE</span>
+                <span id="mediaFileName" class="text-xs text-[var(--foreground)] truncate"></span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="replaceMediaBtn" class="text-xs font-medium text-[var(--link)] hover:underline">Replace</button>
+                <button type="button" id="removeMediaBtn" class="text-xs font-medium text-[#dc2626] hover:underline">Remove</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="text-xs font-medium text-[var(--muted-foreground)] block">Fit mode</span>
+              <div class="grid grid-cols-3 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-1" role="group" aria-label="Media fit mode">
+                <button type="button" data-fit="cover" class="fit-btn rounded-md py-1 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Cover</button>
+                <button type="button" data-fit="contain" class="fit-btn rounded-md py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Contain</button>
+                <button type="button" data-fit="scroll" class="fit-btn rounded-md py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Scroll</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="text-xs font-medium text-[var(--muted-foreground)] block">Backdrop</span>
+              <div class="grid grid-cols-2 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-1" role="group" aria-label="Media backdrop">
+                <button type="button" data-bg="white" class="bg-btn rounded-md py-1 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">White</button>
+                <button type="button" data-bg="black" class="bg-btn rounded-md py-1 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Black</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time -->
+        <div class="space-y-1.5">
+          <label for="timeInput" class="text-xs font-medium text-[var(--muted-foreground)] block">Time</label>
+          <input
+            id="timeInput"
+            type="text"
+            value="11:26"
+            maxlength="5"
+            class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-sm font-mono tabular-nums text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+          />
+        </div>
+
+        <!-- Top bar font size -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <label for="barFontSizeRange" class="font-medium text-[var(--muted-foreground)]">Top Bar Font Size</label>
+            <span id="barFontSizeReadout" class="font-mono tabular-nums text-[var(--foreground)]">14px</span>
+          </div>
+          <input id="barFontSizeRange" type="range" min="10" max="20" step="0.5" value="14" class="w-full accent-[var(--primary)]" />
+        </div>
+
+        <!-- Battery -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <label for="batteryRange" class="font-medium text-[var(--muted-foreground)]">Battery Level</label>
+            <span id="batteryReadout" class="font-mono tabular-nums text-[var(--foreground)]">17%</span>
+          </div>
+          <input id="batteryRange" type="range" min="1" max="100" value="17" class="w-full accent-[var(--primary)]" />
+        </div>
+
+        <!-- Signal bars -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <label for="signalRange" class="font-medium text-[var(--muted-foreground)]">Signal Bars</label>
+            <span id="signalReadout" class="font-mono tabular-nums text-[var(--foreground)]">4 / 4</span>
+          </div>
+          <input id="signalRange" type="range" min="0" max="4" value="4" class="w-full accent-[var(--primary)]" />
+        </div>
+
+        <!-- Toggles -->
+        <div class="space-y-3 pt-2 border-t border-[var(--border)]">
+          <label class="flex items-center justify-between gap-3 text-xs text-[var(--foreground)] cursor-pointer">
+            <span>Roaming <span class="font-mono text-[var(--muted-foreground)]">R</span> badge</span>
+            <input id="toggleRoaming" type="checkbox" checked class="ctrl-switch" />
+          </label>
+          <label class="flex items-center justify-between gap-3 text-xs text-[var(--foreground)] cursor-pointer">
+            <span>Wi-Fi + activity arrows</span>
+            <input id="toggleWifi" type="checkbox" checked class="ctrl-switch" />
+          </label>
+          <label class="flex items-center justify-between gap-3 text-xs text-[var(--foreground)] cursor-pointer">
+            <span>Google <span class="font-mono text-[var(--muted-foreground)]">G</span> &amp; <span class="font-mono text-[var(--muted-foreground)]">•••</span> icons</span>
+            <input id="toggleNotifs" type="checkbox" checked class="ctrl-switch" />
+          </label>
+          <label class="flex items-center justify-between gap-3 text-xs text-[var(--foreground)] cursor-pointer">
+            <span>Charging state</span>
+            <input id="toggleCharging" type="checkbox" class="ctrl-switch" />
+          </label>
+          <label class="flex items-center justify-between gap-3 text-xs text-[var(--foreground)] cursor-pointer">
+            <span>Punch-hole camera</span>
+            <input id="toggleCamera" type="checkbox" checked class="ctrl-switch" />
+          </label>
+        </div>
+
+        <!-- Reference Summary -->
+        <div class="pt-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Default matches the uploaded screenshot: <span class="font-mono text-[var(--foreground)]">11:26</span>, Google <span class="font-mono text-[var(--foreground)]">G</span>, <span class="font-mono text-[var(--foreground)]">•••</span>, roaming <span class="font-mono text-[var(--foreground)]">R</span>, 4 signal bars, Wi-Fi with up/down arrows, and red-gray <span class="font-mono text-[var(--foreground)]">17</span> battery pill.
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const ORIGINAL_BAR_STATE = {
+      time: "11:26",
+      barFontSize: 14,
+      battery: 17,
+      signal: 4,
+      roaming: true,
+      wifi: true,
+      notifs: true,
+      charging: false,
+      camera: true
+    };
+
+    const state = {
+      ...ORIGINAL_BAR_STATE,
+      preset: "today",
+      mediaUrl: null,
+      mediaKind: null,
+      mediaName: "",
+      mediaFit: "cover",
+      mediaBg: "white"
+    };
+
+    const sbTime = document.getElementById("sbTime");
+    const shadeTime = document.getElementById("shadeTime");
+    const sbGoogle = document.getElementById("sbGoogle");
+    const sbDots = document.getElementById("sbDots");
+    const sbCamera = document.getElementById("sbCamera");
+    const sbRoaming = document.getElementById("sbRoaming");
+    const sbWifi = document.getElementById("sbWifi");
+    const sbBattery = document.getElementById("sbBattery");
+    const sbBatteryBody = document.getElementById("sbBatteryBody");
+    const sbBatteryFill = document.getElementById("sbBatteryFill");
+    const sbBatteryText = document.getElementById("sbBatteryText");
+    const sbBatteryNub = document.getElementById("sbBatteryNub");
+    const todayBatteryAlert = document.getElementById("todayBatteryAlert");
+    const todayBatteryPct = document.getElementById("todayBatteryPct");
+    const shadeBatteryCard = document.getElementById("shadeBatteryCard");
+    const shadeBatteryPct = document.getElementById("shadeBatteryPct");
+
+    const sigBars = [
+      document.getElementById("sigBar1"),
+      document.getElementById("sigBar2"),
+      document.getElementById("sigBar3"),
+      document.getElementById("sigBar4")
+    ];
+
+    const timeInput = document.getElementById("timeInput");
+    const barFontSizeRange = document.getElementById("barFontSizeRange");
+    const barFontSizeReadout = document.getElementById("barFontSizeReadout");
+    const batteryRange = document.getElementById("batteryRange");
+    const batteryReadout = document.getElementById("batteryReadout");
+    const signalRange = document.getElementById("signalRange");
+    const signalReadout = document.getElementById("signalReadout");
+    const toggleRoaming = document.getElementById("toggleRoaming");
+    const toggleWifi = document.getElementById("toggleWifi");
+    const toggleNotifs = document.getElementById("toggleNotifs");
+    const toggleCharging = document.getElementById("toggleCharging");
+    const toggleCamera = document.getElementById("toggleCamera");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const statusBarBtn = document.getElementById("statusBarBtn");
+    const notificationShade = document.getElementById("notificationShade");
+    const closeShadeBtn = document.getElementById("closeShadeBtn");
+    const shadeHandleBtn = document.getElementById("shadeHandleBtn");
+    const powerSaveBtn = document.getElementById("powerSaveBtn");
+
+    const phoneScreen = document.getElementById("phoneScreen");
+    const mediaInput = document.getElementById("mediaInput");
+    const mediaDropzone = document.getElementById("mediaDropzone");
+    const screenUploadBtn = document.getElementById("screenUploadBtn");
+    const mediaError = document.getElementById("mediaError");
+    const mediaControls = document.getElementById("mediaControls");
+    const mediaTypeBadge = document.getElementById("mediaTypeBadge");
+    const mediaFileName = document.getElementById("mediaFileName");
+    const replaceMediaBtn = document.getElementById("replaceMediaBtn");
+    const removeMediaBtn = document.getElementById("removeMediaBtn");
+    const mediaEmptyState = document.getElementById("mediaEmptyState");
+    const mediaStage = document.getElementById("mediaStage");
+    const mediaImg = document.getElementById("mediaImg");
+    const mediaVideo = document.getElementById("mediaVideo");
+    const fitButtons = Array.from(document.querySelectorAll(".fit-btn"));
+    const bgButtons = Array.from(document.querySelectorAll(".bg-btn"));
+
+    const presetButtons = Array.from(document.querySelectorAll(".preset-btn"));
+    const views = {
+      today: document.getElementById("viewToday"),
+      messages: document.getElementById("viewMessages"),
+      media: document.getElementById("viewMedia"),
+      blank: document.getElementById("viewBlank")
+    };
+
+    function setShadeOpen(open) {
+      notificationShade.classList.toggle("open", open);
+      notificationShade.setAttribute("aria-hidden", String(!open));
+      statusBarBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    function render() {
+      const displayTime = state.time.trim() || "11:26";
+      sbTime.textContent = displayTime;
+      shadeTime.textContent = displayTime;
+
+      const fontSize = Math.max(10, Math.min(20, Number(state.barFontSize) || 14));
+      const scale = fontSize / 14;
+      barFontSizeReadout.textContent = `${fontSize}px`;
+      sbTime.style.fontSize = `${fontSize}px`;
+
+      const barHeight = Math.max(30, Math.round(38 * scale));
+      statusBarBtn.style.height = `${barHeight}px`;
+      notificationShade.style.top = `${barHeight}px`;
+
+      sbGoogle.style.width = `${(13.5 * scale).toFixed(2)}px`;
+      sbGoogle.style.height = `${(13.5 * scale).toFixed(2)}px`;
+      sbDots.style.width = `${(14 * scale).toFixed(2)}px`;
+      sbDots.style.height = `${(4 * scale).toFixed(2)}px`;
+      sbRoaming.style.width = `${(15.5 * scale).toFixed(2)}px`;
+      sbRoaming.style.height = `${(15.5 * scale).toFixed(2)}px`;
+      sbSignal.style.width = `${(14.5 * scale).toFixed(2)}px`;
+      sbSignal.style.height = `${(13 * scale).toFixed(2)}px`;
+      sbWifi.style.width = `${(17 * scale).toFixed(2)}px`;
+      sbWifi.style.height = `${(14 * scale).toFixed(2)}px`;
+      sbBatteryBody.style.width = `${(28 * scale).toFixed(2)}px`;
+      sbBatteryBody.style.height = `${(14.5 * scale).toFixed(2)}px`;
+      sbBatteryBody.style.borderRadius = `${(5 * scale).toFixed(2)}px`;
+      sbBatteryText.style.fontSize = `${(10.5 * scale).toFixed(2)}px`;
+      sbBatteryNub.style.width = `${(2 * scale).toFixed(2)}px`;
+      sbBatteryNub.style.height = `${(6 * scale).toFixed(2)}px`;
+
+      sbGoogle.style.display = state.notifs ? "block" : "none";
+      sbDots.style.display = state.notifs ? "block" : "none";
+      sbRoaming.style.display = state.roaming ? "block" : "none";
+      sbWifi.style.display = state.wifi ? "block" : "none";
+      sbCamera.style.display = state.camera ? "block" : "none";
+
+      sigBars.forEach((bar, index) => {
+        bar.setAttribute("fill", index < state.signal ? "#1E2025" : "#D1D3DA");
+      });
+      signalReadout.textContent = `${state.signal} / 4`;
+
+      const pct = Math.max(1, Math.min(100, Number(state.battery)));
+      sbBatteryText.textContent = String(pct);
+      batteryReadout.textContent = `${pct}%`;
+      todayBatteryPct.textContent = `${pct}%`;
+      shadeBatteryPct.textContent = `${pct}%`;
+      sbBattery.setAttribute(
+        "aria-label",
+        `Battery ${pct} percent${state.charging ? ", charging" : ""}`
+      );
+
+      // Keep the left slice faithful to the screenshot (~21% at 17%)
+      const visualFill = pct === 17 ? 21 : Math.max(pct, 8);
+      sbBatteryFill.style.width = `${visualFill}%`;
+
+      if (state.charging) {
+        sbBatteryFill.style.background = "#16A34A";
+      } else if (pct <= 20) {
+        sbBatteryFill.style.background = "#E93A2B";
+      } else {
+        sbBatteryFill.style.background = "#1E2025";
+      }
+
+      const showLowBattery = pct <= 20 && !state.charging;
+      todayBatteryAlert.style.display = showLowBattery ? "block" : "none";
+      shadeBatteryCard.style.display = showLowBattery ? "block" : "none";
+
+      // Screen preset views
+      Object.entries(views).forEach(([key, el]) => {
+        el.classList.toggle("hidden", key !== state.preset);
+      });
+
+      presetButtons.forEach((btn) => {
+        const active = btn.dataset.preset === state.preset;
+        btn.classList.toggle("bg-[var(--primary)]", active);
+        btn.classList.toggle("text-[var(--primary-foreground)]", active);
+        btn.classList.toggle("text-[var(--muted-foreground)]", !active);
+      });
+
+      // Uploaded media state & controls
+      const hasMedia = Boolean(state.mediaUrl && state.mediaKind);
+      mediaEmptyState.classList.toggle("hidden", hasMedia);
+      mediaStage.classList.toggle("hidden", !hasMedia);
+      mediaControls.classList.toggle("hidden", !hasMedia);
+
+      if (hasMedia) {
+        mediaTypeBadge.textContent = state.mediaKind === "video" ? "VIDEO" : "IMAGE";
+        mediaFileName.textContent = state.mediaName;
+        mediaStage.style.background = state.mediaBg === "black" ? "#0e1014" : "#ffffff";
+
+        if (state.mediaFit === "scroll") {
+          mediaStage.className = "relative flex-1 min-h-0 w-full screen-scroll block overflow-y-auto";
+        } else {
+          mediaStage.className = "relative flex-1 min-h-0 w-full overflow-hidden";
+        }
+
+        const mediaClass = state.mediaFit === "scroll"
+          ? "w-full h-auto block"
+          : state.mediaFit === "contain"
+            ? "absolute inset-0 w-full h-full object-contain"
+            : "absolute inset-0 w-full h-full object-cover";
+
+        if (state.mediaKind === "image") {
+          if (mediaImg.getAttribute("src") !== state.mediaUrl) {
+            mediaImg.src = state.mediaUrl;
+          }
+          mediaImg.className = mediaClass;
+          mediaVideo.className = "hidden";
+          if (!mediaVideo.paused) mediaVideo.pause();
+        } else {
+          mediaVideo.controls = false;
+          mediaVideo.muted = true;
+          mediaVideo.loop = true;
+          mediaVideo.playsInline = true;
+          if (mediaVideo.getAttribute("src") !== state.mediaUrl) {
+            mediaVideo.src = state.mediaUrl;
+            mediaVideo.load();
+            mediaVideo.play().catch(() => {});
+          } else if (state.preset === "media" && mediaVideo.paused) {
+            mediaVideo.play().catch(() => {});
+          }
+          mediaVideo.className = mediaClass;
+          mediaImg.className = "hidden";
+        }
+      } else {
+        mediaImg.className = "hidden";
+        mediaVideo.className = "hidden";
+      }
+
+      fitButtons.forEach((btn) => {
+        const active = btn.dataset.fit === state.mediaFit;
+        btn.classList.toggle("bg-[var(--primary)]", active);
+        btn.classList.toggle("text-[var(--primary-foreground)]", active);
+        btn.classList.toggle("text-[var(--muted-foreground)]", !active);
+      });
+
+      bgButtons.forEach((btn) => {
+        const active = btn.dataset.bg === state.mediaBg;
+        btn.classList.toggle("bg-[var(--primary)]", active);
+        btn.classList.toggle("text-[var(--primary-foreground)]", active);
+        btn.classList.toggle("text-[var(--muted-foreground)]", !active);
+      });
+
+      // Sync quick tiles inside shade
+      const wifiTile = document.querySelector('[data-quick="wifi"]');
+      const roamingTile = document.querySelector('[data-quick="roaming"]');
+      if (wifiTile) {
+        wifiTile.className = state.wifi
+          ? "quick-tile flex flex-col items-center gap-1.5 rounded-2xl bg-[#1e2025] text-white py-3 px-2 text-xs font-medium"
+          : "quick-tile flex flex-col items-center gap-1.5 rounded-2xl bg-white border border-[#e3e5ea] text-[#1e2025] py-3 px-2 text-xs font-medium";
+      }
+      if (roamingTile) {
+        roamingTile.className = state.roaming
+          ? "quick-tile flex flex-col items-center gap-1.5 rounded-2xl bg-[#1e2025] text-white py-3 px-2 text-xs font-medium"
+          : "quick-tile flex flex-col items-center gap-1.5 rounded-2xl bg-white border border-[#e3e5ea] text-[#1e2025] py-3 px-2 text-xs font-medium";
+      }
+    }
+
+    function syncControlsFromState() {
+      timeInput.value = state.time;
+      barFontSizeRange.value = String(state.barFontSize);
+      batteryRange.value = String(state.battery);
+      signalRange.value = String(state.signal);
+      toggleRoaming.checked = state.roaming;
+      toggleWifi.checked = state.wifi;
+      toggleNotifs.checked = state.notifs;
+      toggleCharging.checked = state.charging;
+      toggleCamera.checked = state.camera;
+    }
+
+    statusBarBtn.addEventListener("click", () => {
+      setShadeOpen(!notificationShade.classList.contains("open"));
+    });
+
+    closeShadeBtn.addEventListener("click", () => setShadeOpen(false));
+    shadeHandleBtn.addEventListener("click", () => setShadeOpen(false));
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && notificationShade.classList.contains("open")) {
+        setShadeOpen(false);
+      }
+    });
+
+    document.querySelectorAll(".quick-tile").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        const key = tile.dataset.quick;
+        if (key === "wifi") {
+          state.wifi = !state.wifi;
+          toggleWifi.checked = state.wifi;
+        } else if (key === "roaming") {
+          state.roaming = !state.roaming;
+          toggleRoaming.checked = state.roaming;
+        } else if (key === "saver") {
+          const isActive = tile.classList.toggle("bg-[#e93a2b]");
+          tile.classList.toggle("text-white", isActive);
+          tile.classList.toggle("bg-white", !isActive);
+          tile.classList.toggle("border", !isActive);
+          tile.classList.toggle("border-[#e3e5ea]", !isActive);
+          tile.classList.toggle("text-[#1e2025]", !isActive);
+          return;
+        }
+        render();
+      });
+    });
+
+    powerSaveBtn.addEventListener("click", () => {
+      const enabled = powerSaveBtn.dataset.saved === "true";
+      powerSaveBtn.dataset.saved = String(!enabled);
+      powerSaveBtn.textContent = enabled ? "Power saving" : "Enabled";
+      powerSaveBtn.classList.toggle("bg-[#e93a2b]", enabled);
+      powerSaveBtn.classList.toggle("hover:bg-[#cf2f21]", enabled);
+      powerSaveBtn.classList.toggle("bg-[#1e2025]", !enabled);
+    });
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.preset = btn.dataset.preset;
+        setShadeOpen(false);
+        render();
+      });
+    });
+
+    timeInput.addEventListener("input", () => {
+      state.time = timeInput.value;
+      render();
+    });
+
+    barFontSizeRange.addEventListener("input", () => {
+      state.barFontSize = Number(barFontSizeRange.value);
+      render();
+    });
+
+    batteryRange.addEventListener("input", () => {
+      state.battery = Number(batteryRange.value);
+      render();
+    });
+
+    signalRange.addEventListener("input", () => {
+      state.signal = Number(signalRange.value);
+      render();
+    });
+
+    toggleRoaming.addEventListener("change", () => {
+      state.roaming = toggleRoaming.checked;
+      render();
+    });
+
+    toggleWifi.addEventListener("change", () => {
+      state.wifi = toggleWifi.checked;
+      render();
+    });
+
+    toggleNotifs.addEventListener("change", () => {
+      state.notifs = toggleNotifs.checked;
+      render();
+    });
+
+    toggleCharging.addEventListener("change", () => {
+      state.charging = toggleCharging.checked;
+      render();
+    });
+
+    toggleCamera.addEventListener("change", () => {
+      state.camera = toggleCamera.checked;
+      render();
+    });
+
+    function showMediaError(message) {
+      mediaError.textContent = message;
+      mediaError.classList.remove("hidden");
+    }
+
+    function clearMediaError() {
+      mediaError.textContent = "";
+      mediaError.classList.add("hidden");
+    }
+
+    function handleMediaFile(file) {
+      if (!file || !(file.type.startsWith("image/") || file.type.startsWith("video/"))) {
+        showMediaError("Please choose a valid image or video file.");
+        return;
+      }
+      clearMediaError();
+      if (state.mediaUrl) {
+        URL.revokeObjectURL(state.mediaUrl);
+      }
+      state.mediaUrl = URL.createObjectURL(file);
+      state.mediaKind = file.type.startsWith("video/") ? "video" : "image";
+      state.mediaName = file.name || (state.mediaKind === "video" ? "video" : "image");
+      if (state.mediaKind === "video") {
+        state.mediaFit = "cover";
+      }
+      state.preset = "media";
+      setShadeOpen(false);
+      render();
+    }
+
+    function clearMedia() {
+      if (state.mediaUrl) {
+        URL.revokeObjectURL(state.mediaUrl);
+      }
+      state.mediaUrl = null;
+      state.mediaKind = null;
+      state.mediaName = "";
+      mediaVideo.pause();
+      mediaVideo.removeAttribute("src");
+      mediaVideo.load();
+      mediaImg.removeAttribute("src");
+      mediaInput.value = "";
+      clearMediaError();
+      render();
+    }
+
+    mediaInput.addEventListener("change", () => {
+      const file = mediaInput.files && mediaInput.files[0];
+      if (file) {
+        handleMediaFile(file);
+      }
+    });
+
+    screenUploadBtn.addEventListener("click", () => mediaInput.click());
+    replaceMediaBtn.addEventListener("click", () => mediaInput.click());
+    removeMediaBtn.addEventListener("click", clearMedia);
+
+    fitButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mediaFit = btn.dataset.fit;
+        render();
+      });
+    });
+
+    bgButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mediaBg = btn.dataset.bg;
+        render();
+      });
+    });
+
+    function bindDropTarget(target, highlightClasses) {
+      target.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        target.classList.add(...highlightClasses);
+      });
+      target.addEventListener("dragleave", (event) => {
+        if (!target.contains(event.relatedTarget)) {
+          target.classList.remove(...highlightClasses);
+        }
+      });
+      target.addEventListener("drop", (event) => {
+        event.preventDefault();
+        target.classList.remove(...highlightClasses);
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (file) {
+          handleMediaFile(file);
+        }
+      });
+    }
+
+    bindDropTarget(mediaDropzone, ["border-[var(--primary)]", "bg-[var(--card)]"]);
+    bindDropTarget(phoneScreen, ["ring-2", "ring-[#2563eb]", "ring-inset"]);
+
+    resetBtn.addEventListener("click", () => {
+      Object.assign(state, ORIGINAL_BAR_STATE);
+      powerSaveBtn.dataset.saved = "false";
+      powerSaveBtn.textContent = "Power saving";
+      powerSaveBtn.classList.add("bg-[#e93a2b]", "hover:bg-[#cf2f21]");
+      powerSaveBtn.classList.remove("bg-[#1e2025]");
+      setShadeOpen(false);
+      syncControlsFromState();
+      render();
+    });
+
+    syncControlsFromState();
+    render();
+  </script>
+</body>
+</html>
