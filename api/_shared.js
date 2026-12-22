@@ -9,7 +9,6 @@ export const DEFAULT_SETTINGS = {
   signal: 4,
   roaming: true,
   wifi: true,
-  notifs: true,
   charging: false,
   mediaFit: "fit",
   mediaBg: "white",

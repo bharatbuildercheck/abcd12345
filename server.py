@@ -31,7 +31,6 @@ DEFAULT_SETTINGS = {
     "signal": 4,
     "roaming": True,
     "wifi": True,
-    "notifs": True,
     "charging": False,
     "mediaFit": "fit",
     "mediaBg": "white",

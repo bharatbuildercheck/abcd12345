@@ -288,18 +288,6 @@
               <!-- Left cluster -->
               <span class="flex items-center gap-[7px] min-w-0">
                 <span id="sbTime" class="status-time">11:26</span>
-
-                <!-- Google G icon -->
-                <svg id="sbGoogle" width="13.5" height="13.5" viewBox="0 0 24 24" fill="#1E2025" aria-hidden="true" class="shrink-0">
-                  <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
-                </svg>
-
-                <!-- Notification overflow dots -->
-                <svg id="sbDots" width="14" height="4" viewBox="0 0 14 4" fill="#4E5158" aria-hidden="true" class="shrink-0">
-                  <circle cx="2" cy="2" r="1.35" />
-                  <circle cx="7" cy="2" r="1.35" />
-                  <circle cx="12" cy="2" r="1.35" />
-                </svg>
               </span>
 
               <!-- Right cluster -->
@@ -859,10 +847,6 @@
             <input id="toggleWifi" type="checkbox" checked class="ctrl-switch" />
           </label>
           <label class="flex items-center justify-between gap-3 text-xs text-[var(--foreground)] cursor-pointer">
-            <span>Google <span class="font-mono text-[var(--muted-foreground)]">G</span> &amp; <span class="font-mono text-[var(--muted-foreground)]">•••</span> icons</span>
-            <input id="toggleNotifs" type="checkbox" checked class="ctrl-switch" />
-          </label>
-          <label class="flex items-center justify-between gap-3 text-xs text-[var(--foreground)] cursor-pointer">
             <span>Charging state</span>
             <input id="toggleCharging" type="checkbox" class="ctrl-switch" />
           </label>
@@ -870,7 +854,7 @@
 
         <!-- Reference Summary -->
         <div class="pt-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
-          Default matches the uploaded screenshot: <span class="font-mono text-[var(--foreground)]">11:26</span>, Google <span class="font-mono text-[var(--foreground)]">G</span>, <span class="font-mono text-[var(--foreground)]">•••</span>, roaming <span class="font-mono text-[var(--foreground)]">R</span>, 4 signal bars, Wi-Fi with up/down arrows, and red-gray <span class="font-mono text-[var(--foreground)]">17</span> battery pill.
+          Default top bar: <span class="font-mono text-[var(--foreground)]">11:26</span>, roaming <span class="font-mono text-[var(--foreground)]">R</span>, 4 signal bars, Wi-Fi with up/down arrows, and red-gray <span class="font-mono text-[var(--foreground)]">17</span> battery pill.
         </div>
       </aside>
     </main>
@@ -891,8 +875,6 @@
 
     const sbTime = document.getElementById("sbTime");
     const shadeTime = document.getElementById("shadeTime");
-    const sbGoogle = document.getElementById("sbGoogle");
-    const sbDots = document.getElementById("sbDots");
     const sbRoaming = document.getElementById("sbRoaming");
     const sbWifi = document.getElementById("sbWifi");
     const sbBattery = document.getElementById("sbBattery");
@@ -921,7 +903,6 @@
     const signalReadout = document.getElementById("signalReadout");
     const toggleRoaming = document.getElementById("toggleRoaming");
     const toggleWifi = document.getElementById("toggleWifi");
-    const toggleNotifs = document.getElementById("toggleNotifs");
     const toggleCharging = document.getElementById("toggleCharging");
     const resetBtn = document.getElementById("resetBtn");
 
@@ -992,10 +973,6 @@
       statusBarBtn.style.height = `${barHeight}px`;
       notificationShade.style.top = `${barHeight}px`;
 
-      sbGoogle.style.width = `${(13.5 * scale).toFixed(2)}px`;
-      sbGoogle.style.height = `${(13.5 * scale).toFixed(2)}px`;
-      sbDots.style.width = `${(14 * scale).toFixed(2)}px`;
-      sbDots.style.height = `${(4 * scale).toFixed(2)}px`;
       sbRoaming.style.width = `${(15.5 * scale).toFixed(2)}px`;
       sbRoaming.style.height = `${(15.5 * scale).toFixed(2)}px`;
       sbSignal.style.width = `${(14.5 * scale).toFixed(2)}px`;
@@ -1009,8 +986,6 @@
       sbBatteryNub.style.width = `${(2 * scale).toFixed(2)}px`;
       sbBatteryNub.style.height = `${(6 * scale).toFixed(2)}px`;
 
-      sbGoogle.style.display = state.notifs ? "block" : "none";
-      sbDots.style.display = state.notifs ? "block" : "none";
       sbRoaming.style.display = state.roaming ? "block" : "none";
       sbWifi.style.display = state.wifi ? "block" : "none";
 
@@ -1189,7 +1164,6 @@
       signalRange.value = String(state.signal);
       toggleRoaming.checked = state.roaming;
       toggleWifi.checked = state.wifi;
-      toggleNotifs.checked = state.notifs;
       toggleCharging.checked = state.charging;
       toggleVideoTopBar.checked = state.videoShowTopBar !== false;
     }
@@ -1273,11 +1247,6 @@
 
     toggleWifi.addEventListener("change", () => {
       persistSettings({ wifi: toggleWifi.checked });
-      render();
-    });
-
-    toggleNotifs.addEventListener("change", () => {
-      persistSettings({ notifs: toggleNotifs.checked });
       render();
     });
 

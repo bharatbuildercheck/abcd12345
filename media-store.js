@@ -14,7 +14,6 @@
     signal: 4,
     roaming: true,
     wifi: true,
-    notifs: true,
     charging: false
   };
 
