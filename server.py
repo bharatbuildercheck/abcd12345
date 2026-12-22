@@ -33,7 +33,6 @@ DEFAULT_SETTINGS = {
     "wifi": True,
     "notifs": True,
     "charging": False,
-    "camera": True,
     "mediaFit": "fit",
     "mediaBg": "white",
     "videoShowTopBar": True,

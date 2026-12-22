@@ -127,30 +127,6 @@
       color: #1e2025;
     }
 
-    .camera-cutout {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 11px;
-      height: 11px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 38% 36%, #2c3140 0%, #0d0e12 58%, #040406 100%);
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
-      pointer-events: none;
-    }
-
-    .camera-cutout::after {
-      content: "";
-      position: absolute;
-      top: 2.5px;
-      left: 3px;
-      width: 3px;
-      height: 3px;
-      border-radius: 9999px;
-      background: rgba(145, 175, 255, 0.35);
-    }
-
     /* One UI 7 battery pill */
     .battery-wrap {
       display: inline-flex;
@@ -325,9 +301,6 @@
                   <circle cx="12" cy="2" r="1.35" />
                 </svg>
               </span>
-
-              <!-- Punch-hole front camera -->
-              <span id="sbCamera" class="camera-cutout" aria-hidden="true"></span>
 
               <!-- Right cluster -->
               <span class="flex items-center gap-[5.5px] shrink-0">
@@ -893,10 +866,6 @@
             <span>Charging state</span>
             <input id="toggleCharging" type="checkbox" class="ctrl-switch" />
           </label>
-          <label class="flex items-center justify-between gap-3 text-xs text-[var(--foreground)] cursor-pointer">
-            <span>Punch-hole camera</span>
-            <input id="toggleCamera" type="checkbox" checked class="ctrl-switch" />
-          </label>
         </div>
 
         <!-- Reference Summary -->
@@ -924,7 +893,6 @@
     const shadeTime = document.getElementById("shadeTime");
     const sbGoogle = document.getElementById("sbGoogle");
     const sbDots = document.getElementById("sbDots");
-    const sbCamera = document.getElementById("sbCamera");
     const sbRoaming = document.getElementById("sbRoaming");
     const sbWifi = document.getElementById("sbWifi");
     const sbBattery = document.getElementById("sbBattery");
@@ -955,7 +923,6 @@
     const toggleWifi = document.getElementById("toggleWifi");
     const toggleNotifs = document.getElementById("toggleNotifs");
     const toggleCharging = document.getElementById("toggleCharging");
-    const toggleCamera = document.getElementById("toggleCamera");
     const resetBtn = document.getElementById("resetBtn");
 
     const statusBarBtn = document.getElementById("statusBarBtn");
@@ -1046,7 +1013,6 @@
       sbDots.style.display = state.notifs ? "block" : "none";
       sbRoaming.style.display = state.roaming ? "block" : "none";
       sbWifi.style.display = state.wifi ? "block" : "none";
-      sbCamera.style.display = state.camera ? "block" : "none";
 
       sigBars.forEach((bar, index) => {
         bar.setAttribute("fill", index < state.signal ? "#1E2025" : "#D1D3DA");
@@ -1225,7 +1191,6 @@
       toggleWifi.checked = state.wifi;
       toggleNotifs.checked = state.notifs;
       toggleCharging.checked = state.charging;
-      toggleCamera.checked = state.camera;
       toggleVideoTopBar.checked = state.videoShowTopBar !== false;
     }
 
@@ -1318,11 +1283,6 @@
 
     toggleCharging.addEventListener("change", () => {
       persistSettings({ charging: toggleCharging.checked });
-      render();
-    });
-
-    toggleCamera.addEventListener("change", () => {
-      persistSettings({ camera: toggleCamera.checked });
       render();
     });
 

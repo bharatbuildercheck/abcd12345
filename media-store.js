@@ -15,8 +15,7 @@
     roaming: true,
     wifi: true,
     notifs: true,
-    charging: false,
-    camera: true
+    charging: false
   };
 
   const DEFAULT_MEDIA_SETTINGS = {

@@ -11,7 +11,6 @@ export const DEFAULT_SETTINGS = {
   wifi: true,
   notifs: true,
   charging: false,
-  camera: true,
   mediaFit: "fit",
   mediaBg: "white",
   videoShowTopBar: true,

@@ -49,30 +49,6 @@
       color: #1e2025;
     }
 
-    .camera-cutout {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 11px;
-      height: 11px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 38% 36%, #2c3140 0%, #0d0e12 58%, #040406 100%);
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
-      pointer-events: none;
-    }
-
-    .camera-cutout::after {
-      content: "";
-      position: absolute;
-      top: 2.5px;
-      left: 3px;
-      width: 3px;
-      height: 3px;
-      border-radius: 9999px;
-      background: rgba(145, 175, 255, 0.35);
-    }
-
     .battery-wrap {
       display: inline-flex;
       align-items: center;
@@ -156,8 +132,6 @@
         </svg>
       </span>
 
-      <span id="sbCamera" class="camera-cutout" aria-hidden="true"></span>
-
       <span class="flex items-center gap-[5.5px] shrink-0">
         <svg id="sbRoaming" width="15.5" height="15.5" viewBox="0 0 16 16" aria-hidden="true" class="shrink-0">
           <circle cx="8" cy="8" r="7.5" fill="#1E2025" />
@@ -230,7 +204,6 @@
     const sbTime = document.getElementById("sbTime");
     const sbGoogle = document.getElementById("sbGoogle");
     const sbDots = document.getElementById("sbDots");
-    const sbCamera = document.getElementById("sbCamera");
     const sbRoaming = document.getElementById("sbRoaming");
     const sbSignal = document.getElementById("sbSignal");
     const sbWifi = document.getElementById("sbWifi");
@@ -293,7 +266,6 @@
       sbDots.style.display = settings.notifs ? "block" : "none";
       sbRoaming.style.display = settings.roaming ? "block" : "none";
       sbWifi.style.display = settings.wifi ? "block" : "none";
-      sbCamera.style.display = settings.camera ? "block" : "none";
 
       sigBars.forEach((bar, index) => {
         bar.setAttribute("fill", index < Number(settings.signal) ? "#1E2025" : "#D1D3DA");
